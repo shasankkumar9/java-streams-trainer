@@ -1,0 +1,29 @@
+{
+  "id": 10,
+  "title": "Above / below the company average salary",
+  "statement": "Return a map with key `true` → how many employees earn **strictly more** than the company average salary,\n  key `false` → how many earn the average or less. Both keys must always be present.",
+  "returnType": "Map<Boolean, Long>",
+  "name": "countAboveBelowAverage",
+  "params": "List<Employee> employees",
+  "refBody": "double avg = employees.stream().mapToDouble(Employee::getSalary).average().orElse(0);\n  return employees.stream().collect(Collectors.partitioningBy(e -> e.getSalary() > avg, Collectors.counting()));",
+  "cases": [
+    "Data.emps1()",
+    "Data.emps2()",
+    "Data.noEmps()",
+    "Data.emps3()"
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 3,
+  "accept": [
+    1,
+    2,
+    3
+  ],
+  "anchor": false,
+  "collector": "average first, then partitioningBy(e -> e.getSalary() > avg, counting())",
+  "note": null,
+  "nostream": false,
+  "require": [],
+  "forbid": []
+}

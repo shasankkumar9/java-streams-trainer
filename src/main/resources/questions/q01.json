@@ -1,0 +1,29 @@
+{
+  "id": 1,
+  "title": "Group employees by department",
+  "statement": "Return a map from department name to the list of employees in that department.\n  Each list keeps the original encounter order.",
+  "returnType": "Map<String, List<Employee>>",
+  "name": "groupByDept",
+  "params": "List<Employee> employees",
+  "refBody": "return employees.stream().collect(Collectors.groupingBy(Employee::getDept));",
+  "cases": [
+    "Data.emps1()",
+    "Data.emps2()",
+    "Data.noEmps()",
+    "Data.emps3()"
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 1,
+  "accept": [
+    1,
+    2,
+    3
+  ],
+  "anchor": true,
+  "collector": "groupingBy(Employee::getDept)",
+  "note": null,
+  "nostream": false,
+  "require": [],
+  "forbid": []
+}

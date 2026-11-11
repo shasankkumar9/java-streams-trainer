@@ -1,0 +1,29 @@
+{
+  "id": 2,
+  "title": "Count employees per department",
+  "statement": "Return a map from department name to the number of employees in it.",
+  "returnType": "Map<String, Long>",
+  "name": "countByDept",
+  "params": "List<Employee> employees",
+  "refBody": "return employees.stream().collect(Collectors.groupingBy(Employee::getDept, Collectors.counting()));",
+  "cases": [
+    "Data.emps1()",
+    "Data.emps2()",
+    "Data.noEmps()",
+    "Data.emps3()"
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 2,
+  "accept": [
+    1,
+    2,
+    3
+  ],
+  "anchor": false,
+  "collector": "groupingBy(Employee::getDept, counting())",
+  "note": null,
+  "nostream": false,
+  "require": [],
+  "forbid": []
+}

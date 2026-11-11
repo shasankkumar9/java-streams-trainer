@@ -1,0 +1,26 @@
+{
+  "id": 28,
+  "title": "Youngest employee in each department",
+  "statement": "Return a map from department to its youngest employee (test data has no age ties inside a department).",
+  "returnType": "Map<String, Employee>",
+  "name": "youngestByDept",
+  "params": "List<Employee> employees",
+  "refBody": "return employees.stream().collect(Collectors.groupingBy(Employee::getDept,\n          Collectors.collectingAndThen(Collectors.minBy(Comparator.comparingInt(Employee::getAge)), Optional::get)));",
+  "cases": [
+    "Data.emps1()",
+    "Data.emps2()",
+    "Data.noEmps()"
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 8,
+  "accept": [
+    8
+  ],
+  "anchor": false,
+  "collector": "groupingBy(getDept, collectingAndThen(minBy(comparingInt(getAge)), Optional::get))",
+  "note": null,
+  "nostream": false,
+  "require": [],
+  "forbid": []
+}

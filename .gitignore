@@ -1,0 +1,18 @@
+# build output
+target/
+out/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Maven wrapper: keep the scripts and .mvn/wrapper/maven-wrapper.properties, ignore a downloaded jar
+.mvn/wrapper/maven-wrapper.jar

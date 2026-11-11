@@ -1,0 +1,85 @@
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.function.*;
+import java.util.stream.*;
+
+/** GENERATED at judge time from Main.java.tmpl - test harness for question @@ID@@ (Java 8 source). */
+public class Main {
+    static final PrintStream REAL = System.out;
+    static final ByteArrayOutputStream CAP = new ByteArrayOutputStream();
+    static boolean all, examples, dead;
+
+    static String esc(String s, int max) {
+        if (s == null) s = "";
+        if (s.length() > max) s = s.substring(0, max) + "...(truncated)";
+        return s.replace("\\", "\\\\").replace("\t", "\\t").replace("\n", "\\n").replace("\r", "");
+    }
+
+    static void emit(int idx, boolean hidden, String status, long ms, String in, String exp, String act, String msg, String out) {
+        REAL.println("@@RES\t" + idx + "\t" + hidden + "\t" + status + "\t" + ms + "\t" + esc(in, 1500) + "\t" + esc(exp, 1500)
+                + "\t" + esc(act, 1500) + "\t" + esc(msg, 600) + "\t" + esc(out, 800));
+        REAL.flush();
+    }
+
+    static String where(Throwable t) {
+        for (StackTraceElement el : t.getStackTrace())
+            if ("Solution.java".equals(el.getFileName())) return "  (Solution.java line " + el.getLineNumber() + ")";
+        return "";
+    }
+
+    static void c(int idx, boolean hidden, boolean ordered, Callable<Object> exp, Callable<Object> act, Callable<String> input) {
+        if (examples) {
+            if (hidden) return;
+            Fmt.ordered = ordered;
+            try {
+                REAL.println("@@EX\t" + idx + "\t" + esc(input.call(), 3000) + "\t" + esc(Fmt.show(exp.call()), 3000));
+            } catch (Throwable t) {
+                REAL.println("@@EX\t" + idx + "\t" + esc(String.valueOf(t), 200) + "\t");
+            }
+            return;
+        }
+        if (hidden && !all) return;
+        if (dead) { emit(idx, hidden, "SKIPPED", 0, "", "", "", "Skipped after a time limit was hit", ""); return; }
+        Fmt.ordered = ordered;
+        String in;
+        try { in = input.call(); } catch (Throwable t) { in = "(could not render input)"; }
+        String e;
+        try { e = Fmt.show(exp.call()); } catch (Throwable t) { e = "throws " + t.getClass().getSimpleName(); }
+        CAP.reset();
+        ExecutorService ex = Executors.newSingleThreadExecutor(r -> { Thread th = new Thread(r, "solution"); th.setDaemon(true); return th; });
+        long t0 = System.nanoTime();
+        Future<String> f = ex.submit(() -> Fmt.show(act.call()));
+        String status, a = "", msg = "";
+        try {
+            a = f.get(2, TimeUnit.SECONDS);
+            status = a.equals(e) ? "PASS" : "FAIL";
+        } catch (TimeoutException te) {
+            status = "TLE"; msg = "Time limit exceeded (2 s per test) - infinite loop or too slow?"; dead = true; f.cancel(true);
+        } catch (ExecutionException ee) {
+            Throwable cause = ee.getCause();
+            String en = cause.getClass().getSimpleName();
+            if (e.equals("throws " + en)) { status = "PASS"; a = e; }
+            else if (e.startsWith("throws ")) { status = "FAIL"; a = "throws " + en; }
+            else { status = "RUNTIME_ERROR"; a = "throws " + en; msg = en + (cause.getMessage() == null ? "" : ": " + cause.getMessage()) + where(cause); }
+        } catch (InterruptedException ie) {
+            status = "TLE"; msg = "Interrupted";
+        }
+        long ms = (System.nanoTime() - t0) / 1_000_000;
+        String out = new String(CAP.toByteArray(), StandardCharsets.UTF_8);
+        ex.shutdownNow();
+        emit(idx, hidden, status, ms, in, e, a, msg, out);
+    }
+
+    public static void main(String[] args) throws Exception {
+        String mode = args.length > 0 ? args[0] : "run";
+        all = mode.equals("submit");
+        examples = mode.equals("examples");
+        System.setOut(new PrintStream(CAP, true, "UTF-8"));
+        System.setErr(new PrintStream(CAP, true, "UTF-8"));
+@@CASES@@
+        REAL.flush();
+        Runtime.getRuntime().halt(0);
+    }
+}

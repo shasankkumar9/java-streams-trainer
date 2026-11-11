@@ -1,0 +1,28 @@
+{
+  "id": 46,
+  "title": "Words starting with a vowel",
+  "statement": "Count the words that start with a vowel (a, e, i, o, u — either case). Beware of empty strings.",
+  "returnType": "long",
+  "name": "countVowelStart",
+  "params": "List<String> words",
+  "refBody": "return words.stream().filter(w -> !w.isEmpty() && \"aeiouAEIOU\".indexOf(w.charAt(0)) >= 0).count();",
+  "cases": [
+    "Data.L(\"apple\",\"banana\",\"orange\",\"Umbrella\",\"kiwi\")",
+    "Data.L(\"xyz\",\"sky\")",
+    "Data.L(\"\",\"egg\",\"Ice\")",
+    "Data.L()",
+    "Data.L(\"a\",\"E\",\"i\",\"O\",\"u\",\"b\")"
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 14,
+  "accept": [
+    14
+  ],
+  "anchor": false,
+  "collector": "filter(startsWithVowel).count()",
+  "note": null,
+  "nostream": false,
+  "require": [],
+  "forbid": []
+}

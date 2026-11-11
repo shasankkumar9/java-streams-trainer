@@ -1,0 +1,27 @@
+{
+  "id": 37,
+  "title": "Distinct employees by id",
+  "statement": "`Employee` does **not** override `equals()`, so `distinct()` is useless here. Return one employee per id —\n  the first one seen — in the original order.",
+  "returnType": "List<Employee>",
+  "name": "distinctById",
+  "params": "List<Employee> employees",
+  "refBody": "return new ArrayList<>(employees.stream().collect(Collectors.toMap(Employee::getId, Function.identity(), (a, b) -> a, LinkedHashMap::new)).values());",
+  "cases": [
+    "Data.empsDupIds()",
+    "Data.emps1()",
+    "Data.noEmps()",
+    "Data.empsAllSameId()"
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 11,
+  "accept": [
+    11
+  ],
+  "anchor": false,
+  "collector": "toMap(keyFn, identity(), (a, b) -> a, LinkedHashMap::new).values()",
+  "note": null,
+  "nostream": false,
+  "require": [],
+  "forbid": []
+}

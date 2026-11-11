@@ -1,0 +1,26 @@
+{
+  "id": 34,
+  "title": "Sort by department, then salary descending",
+  "statement": "Return the employees sorted by department (A→Z) and, inside a department, by salary from highest to lowest.",
+  "returnType": "List<Employee>",
+  "name": "sortByDeptThenSalaryDesc",
+  "params": "List<Employee> employees",
+  "refBody": "return employees.stream().sorted(Comparator.comparing(Employee::getDept)\n          .thenComparing(Employee::getSalary, Comparator.reverseOrder())).collect(Collectors.toList());",
+  "cases": [
+    "Data.emps1()",
+    "Data.emps2()",
+    "Data.noEmps()"
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 10,
+  "accept": [
+    10
+  ],
+  "anchor": false,
+  "collector": "sorted(comparing(getDept).thenComparing(getSalary, reverseOrder()))",
+  "note": null,
+  "nostream": false,
+  "require": [],
+  "forbid": []
+}

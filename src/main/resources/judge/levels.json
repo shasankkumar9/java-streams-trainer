@@ -1,0 +1,7 @@
+{
+  "default": 17,
+  "levels": [
+    { "id": 8, "label": "Java 8" },
+    { "id": 17, "label": "Java 17" }
+  ]
+}

@@ -1,0 +1,445 @@
+/*
+ * Code suggestions for the editor (setting "Code suggestions", OFF by default - a real interview gives you no autocomplete).
+ *
+ * HONEST SCOPE: this is a DICTIONARY-BASED HEURISTIC, not type-aware completion. There is no compiler behind it. It
+ *   - guesses the receiver from the text before the dot (a known class such as Collectors, a method parameter or local variable
+ *     with a declared type, or the result of an earlier .stream()/.map()/.mapToInt() in the same chain),
+ *   - follows the chain using the "returns" field of each entry in completion/completions.json, and
+ *   - lists that entry's members. Where the type is lost (e.g. after .map(...), whose result type it cannot infer) it falls back to
+ *     "everything plausible", with the getters of the model classes used by the current question first.
+ * It can be wrong, and it never knows about your own classes. The core below is pure (text in, suggestions out) so it can be unit-tested;
+ * the CodeMirror glue is at the bottom.
+ */
+(() => {
+'use strict';
+
+let DICT = null, loading = null;
+
+// ---------------------------------------------------------------------------------------------- dictionary
+function prepare(d) {
+  const types = d.types;
+  for (const [n, t] of Object.entries(types)) { t.name = n; t.members.forEach(m => { m.since = m.since || 8; }); }
+  const statics = new Set(Object.entries(types).filter(([, t]) => t.members.some(m => m.static)).map(([n]) => n));
+  const models = Object.entries(types).filter(([, t]) => t.model).map(([n]) => n);
+  return { aliases: d.aliases || {}, types, statics, models };
+}
+const tn = n => (DICT.aliases[n] || n);
+
+/** Parse "Map<String, List<Employee>>" into {n, a}. "$0" = receiver's generic argument 0, "?" = unknown (null). */
+function parseType(s, recv) {
+  let i = 0;
+  const ws = () => { while (s[i] === ' ') i++; };
+  function one() {
+    ws();
+    if (s[i] === '?') { i++; return null; }
+    if (s[i] === '$') { i++; let d = ''; while (/\d/.test(s[i] || '')) d += s[i++]; return (recv && recv.a && recv.a[+d]) || null; }
+    let n = '';
+    while (i < s.length && /[\w.\[\]]/.test(s[i])) n += s[i++];
+    const a = [];
+    if (s[i] === '<') { i++; do { a.push(one()); ws(); } while (s[i] === ',' && ++i); if (s[i] === '>') i++; }
+    return n ? { n, a } : null;
+  }
+  return one();
+}
+
+function ownMembers(n, wantStatic) {
+  const t = DICT.types[tn(n)];
+  return t ? t.members.filter(m => !!m.static === wantStatic) : [];
+}
+function membersOf(n, wantStatic) {   // own + inherited
+  const t = DICT.types[tn(n)];
+  if (!t) return [];
+  let out = ownMembers(n, wantStatic);
+  if (!wantStatic) for (const e of t.extends || []) out = out.concat(membersOf(e, false));
+  return out;
+}
+/**
+ * The entry for a call. Several entries may share a name (plain + snippet variants): the first one decides the return type, but
+ * "lambda" / "inner" are taken from whichever same-named entry defines them.
+ */
+function findMember(n, name, wantStatic) {
+  const same = membersOf(n, wantStatic).filter(m => m.name === name);
+  if (!same.length) return null;
+  const merged = Object.assign({}, same[0]);
+  for (const key of ['lambda', 'inner']) {
+    const donor = same.find(m => m[key]);
+    if (donor) merged[key] = donor[key];
+  }
+  return merged;
+}
+
+// ---------------------------------------------------------------------------------------------- text scanning
+/** Blank out comments and string/char literal contents (keeps every index and newline) so brackets inside them are ignored. */
+function mask(s) {
+  let out = '', i = 0;
+  while (i < s.length) {
+    const c = s[i], n = s[i + 1];
+    if (c === '/' && n === '/') { while (i < s.length && s[i] !== '\n') { out += ' '; i++; } }
+    else if (c === '/' && n === '*') {
+      const e = s.indexOf('*/', i + 2), stop = e < 0 ? s.length : e + 2;
+      while (i < stop) { out += s[i] === '\n' ? '\n' : ' '; i++; }
+    } else if (c === '"' || c === "'") {
+      out += c; i++;
+      while (i < s.length && s[i] !== c && s[i] !== '\n') {
+        if (s[i] === '\\' && i + 1 < s.length) { out += '  '; i += 2; } else { out += ' '; i++; }
+      }
+      if (i < s.length && s[i] === c) { out += c; i++; }
+    } else { out += c; i++; }
+  }
+  return out;
+}
+
+function matchBack(t, i, open, close) {   // t[i] === close; returns the index of the matching open, or -1
+  let depth = 0;
+  for (; i >= 0; i--) {
+    if (t[i] === close) depth++;
+    else if (t[i] === open && --depth === 0) return i;
+  }
+  return -1;
+}
+const skipWsBack = (t, i) => { while (i >= 0 && /\s/.test(t[i])) i--; return i; };
+
+/** The call chain that ends just before t[end] (a '.'), e.g. "a.stream().map(x)" -> [{name:a},{name:stream,call},{name:map,call}]. */
+function chainBefore(t, end) {
+  const segs = [];
+  let i = end - 1;
+  for (;;) {
+    i = skipWsBack(t, i);
+    let call = false, args = '';
+    if (t[i] === ')') {
+      const o = matchBack(t, i, '(', ')');
+      if (o < 0) return segs.length ? segs : null;
+      args = t.slice(o + 1, i); i = skipWsBack(t, o - 1); call = true;
+    }
+    let j = i;
+    while (j >= 0 && /[\w$]/.test(t[j])) j--;
+    const name = t.slice(j + 1, i + 1);
+    if (!name || /^\d/.test(name)) return segs.length ? segs : null;   // "(expr)." or a number literal
+    segs.unshift({ name, call, args });
+    let m = skipWsBack(t, j);
+    if (t[m] === '>') { const o = matchBack(t, m, '<', '>'); if (o >= 0) m = skipWsBack(t, o - 1); }   // Foo.<A,B>bar()
+    if (t[m] === '.') { i = m - 1; continue; }
+    return segs;
+  }
+}
+
+/** Indexes of the '(' that are still open at t[upto], innermost first. */
+function openCalls(t, upto) {
+  const st = [];
+  for (let i = 0; i < upto; i++) { if (t[i] === '(') st.push(i); else if (t[i] === ')') st.pop(); }
+  return st.reverse();
+}
+
+// ---------------------------------------------------------------------------------------------- scope: locals, params, lambdas
+const TYPE = String.raw`(?:[A-Z][\w.]*(?:<(?:[^<>]|<(?:[^<>]|<[^<>]*>)*>)*>)?(?:\[\])*|(?:int|long|double|boolean|char|byte|short|float)(?:\[\])*)`;
+const DECL = new RegExp(String.raw`(?:^|[\s(,;{])(` + TYPE + String.raw`)\s+([a-z_$][\w$]*)\s*(?=[=;:,)])`, 'g');
+const VAR = /\bvar\s+([a-z_$][\w$]*)\s*=\s*/g;
+const LAM1 = /([A-Za-z_$][\w$]*)\s*->/g;
+const LAMN = /\(([^()]*)\)\s*->/g;
+
+function scopeOf(text) {
+  const S = { text, decls: [], lambdas: [] };
+  let m;
+  DECL.lastIndex = 0;
+  while ((m = DECL.exec(text))) S.decls.push({ name: m[2], type: m[1], pos: m.index + m[0].length });
+  VAR.lastIndex = 0;
+  while ((m = VAR.exec(text))) S.decls.push({ name: m[1], type: null, init: m.index + m[0].length, pos: m.index });
+  LAM1.lastIndex = 0;
+  while ((m = LAM1.exec(text))) S.lambdas.push({ names: [m[1]], arrow: m.index + m[0].length - 2 });
+  LAMN.lastIndex = 0;
+  while ((m = LAMN.exec(text))) {
+    const names = m[1].split(',').map(p => p.trim().split(/\s+/).pop()).filter(Boolean);
+    if (names.length) S.lambdas.push({ names, arrow: m.index + m[0].length - 2 });
+  }
+  return S;
+}
+
+/** Type of a variable visible at offset `off`: a type, null (a variable of unknown type) or undefined (not a variable). */
+function typeOfName(name, off, S) {
+  let best = null;
+  for (const l of S.lambdas) {
+    const i = l.names.indexOf(name);
+    if (i >= 0 && l.arrow < off && (!best || l.arrow > best.pos)) best = { kind: 'lambda', l, i, pos: l.arrow };
+  }
+  for (const d of S.decls) {
+    if (d.name === name && d.pos < off && (!best || d.pos > best.pos)) best = { kind: 'decl', d, pos: d.pos };
+  }
+  if (!best) return undefined;
+  if (best.kind === 'lambda') return lambdaParamType(best.l, best.i, S);
+  if (best.d.type) return parseType(best.d.type);
+  if (best.d.init != null) {   // var x = <chain>;
+    let semi = S.text.indexOf(';', best.d.init);
+    if (semi < 0) semi = S.text.length;
+    const r = resolveChain(chainBefore(S.text, semi), semi, S);
+    return r.type || null;
+  }
+  return null;
+}
+
+function lambdaParamType(l, idx, S) {
+  const frames = openCalls(S.text, l.arrow);
+  if (!frames.length) return null;
+  const f = frameInfo(frames[0], S);
+  const spec = f && f.member && f.member.lambda && f.member.lambda[idx];
+  if (!spec) return null;
+  if (spec === '$elem') return elemFromOuter(frames.slice(1), S);   // Collectors.* / Comparator.comparing*: ask the stream call around us
+  return parseType(spec, f.recv);
+}
+
+function elemFromOuter(frames, S) {
+  for (const p of frames) {
+    const f = frameInfo(p, S);
+    if (f && f.member && f.member.inner) return parseType(f.member.inner, f.recv);
+  }
+  return null;
+}
+
+/** For the '(' at index p: the called method name, its dictionary entry (if the receiver could be resolved) and the receiver type. */
+function frameInfo(p, S) {
+  const t = S.text;
+  const i = skipWsBack(t, p - 1);
+  let j = i;
+  while (j >= 0 && /[\w$]/.test(t[j])) j--;
+  const name = t.slice(j + 1, i + 1);
+  if (!name) return null;
+  let k = skipWsBack(t, j);
+  if (t[k] === '>') { const o = matchBack(t, k, '<', '>'); if (o >= 0) k = skipWsBack(t, o - 1); }
+  if (t[k] !== '.') return { name, member: null, recv: null };
+  const r = resolveChain(chainBefore(t, k), k, S);
+  if (r.staticName) return { name, member: findMember(r.staticName, name, true), recv: null };
+  return { name, member: r.type ? findMember(r.type.n, name, false) : null, recv: r.type };
+}
+
+/** Walk a chain of segments. Result: {type} (a parsed type, or null = unknown) or {staticName} (a class used statically). */
+function resolveChain(segs, off, S) {
+  if (!segs || !segs.length || segs[0].call) return { type: null };
+  let cur;
+  const t0 = typeOfName(segs[0].name, off, S);
+  if (t0 !== undefined) cur = { type: t0 };
+  else if (DICT.types[tn(segs[0].name)] && (DICT.statics.has(tn(segs[0].name)) || DICT.types[tn(segs[0].name)].model)) cur = { staticName: tn(segs[0].name) };
+  else return { type: null };
+  for (let i = 1; i < segs.length; i++) {
+    const s = segs[i];
+    if (cur.staticName) {
+      if (!s.call) {
+        const nested = cur.staticName + '.' + s.name;
+        if (DICT.types[nested]) { cur = { staticName: nested }; continue; }
+        return { type: null };
+      }
+      const m = findMember(cur.staticName, s.name, true);
+      cur = { type: (cur.staticName === 'Arrays' && s.name === 'stream' && arraysStream(s.args, off, S)) || (m ? parseType(m.returns) : null) };
+    } else if (cur.type) {
+      if (!s.call) return { type: null };
+      const m = findMember(cur.type.n, s.name, false);
+      cur = { type: m ? parseType(m.returns, cur.type) : null };
+    } else return { type: null };
+  }
+  return cur;
+}
+
+/** Arrays.stream(x): the element type decides between IntStream/LongStream/DoubleStream and Stream<T>. */
+function arraysStream(args, off, S) {
+  const a = args.trim();
+  let t = null;
+  if (/^[\w$]+$/.test(a)) t = typeOfName(a, off, S);
+  else if (/\.split\s*\(/.test(a)) t = { n: 'String[]', a: [] };
+  if (!t || !t.n.endsWith('[]')) return null;
+  const base = t.n.slice(0, -2);
+  if (base === 'int') return { n: 'IntStream', a: [] };
+  if (base === 'long') return { n: 'LongStream', a: [] };
+  if (base === 'double') return { n: 'DoubleStream', a: [] };
+  return { n: 'Stream', a: [{ n: base, a: [] }] };
+}
+
+// ---------------------------------------------------------------------------------------------- suggestions (pure core)
+const KEYWORDS = ['return', 'new', 'null', 'true', 'false', 'for', 'if', 'else'];
+
+function memberItem(m, extra) {
+  return Object.assign({ text: m.name, label: m.label || m.name, member: m, sig: m.sig, desc: m.desc, snippet: m.snippet || null }, extra);
+}
+
+function dedupeByName(list) {
+  const seen = new Set();
+  return list.filter(it => (seen.has(it.text + '|' + it.label) ? false : seen.add(it.text + '|' + it.label)));
+}
+
+function anyMembers(level, models) {
+  const out = [];
+  for (const m of models) for (const mem of ownMembers(m, false)) out.push(memberItem(mem, { guess: true }));
+  for (const [n, t] of Object.entries(DICT.types)) {
+    if (t.model) continue;
+    for (const mem of membersOf(n, false)) if (mem.since <= level) out.push(memberItem(mem, { guess: true }));
+  }
+  return dedupeByName(out);
+}
+
+function plainItems(S, level, models) {
+  const names = new Map();
+  for (const d of S.decls) if (!names.has(d.name)) names.set(d.name, { text: d.name, label: d.name, sig: d.type || 'var', desc: 'local variable / parameter', plain: true });
+  for (const l of S.lambdas) for (const n of l.names) if (!names.has(n)) names.set(n, { text: n, label: n, sig: 'lambda parameter', desc: 'lambda parameter', plain: true });
+  const items = [...names.values()];
+  for (const n of [...DICT.statics].filter(x => !x.includes('.'))) items.push({ text: n, label: n, sig: 'class', desc: 'static members: ' + n + '.…', plain: true });
+  for (const n of models) items.push({ text: n, label: n, sig: 'class', desc: 'given model class', plain: true });
+  for (const k of KEYWORDS) items.push({ text: k, label: k, sig: 'keyword', desc: '', plain: true });
+  return items;
+}
+
+/**
+ * @param before   all editor text before the cursor (header included - the method signature gives the parameter types)
+ * @param level    Java language level (8, 17, ...): members with a larger "since" are hidden
+ * @param explicit true when the user pressed Ctrl+Space (then identifier suggestions are allowed with an empty prefix)
+ * @return {{start:number, prefix:string, items:object[]}} start = index in `before` where the replaced word begins
+ */
+function suggestAt(before, level, explicit) {
+  let s = before.length;
+  while (s > 0 && /[\w$]/.test(before[s - 1])) s--;
+  const prefix = before.slice(s);
+  const text = mask(before.slice(0, s));
+  const S = scopeOf(text);
+  const models = DICT.models.filter(m => new RegExp('\\b' + m + '\\b').test(before));
+  const t = skipWsBack(text, text.length - 1);
+  let items;
+
+  if (text[t] === '.' && text[t - 1] !== '.') {
+    const segs = chainBefore(text, t);
+    if (!segs) items = [];
+    else {
+      const r = resolveChain(segs, t, S);
+      if (r.staticName) {
+        items = ownMembers(r.staticName, true).map(m => memberItem(m));
+        for (const n of Object.keys(DICT.types)) if (n.startsWith(r.staticName + '.')) items.push({ text: n.slice(r.staticName.length + 1), label: n.slice(r.staticName.length + 1), sig: 'nested type', desc: n, plain: true });
+      } else if (r.type && DICT.types[tn(r.type.n)]) items = membersOf(r.type.n, false).map(m => memberItem(m));
+      else if (r.type) items = [];                               // a known type with nothing in the dictionary (int, Collector, ...)
+      else items = anyMembers(level, models);                    // lost track of the type
+    }
+  } else if (text[t] === ':' && text[t - 1] === ':') {         // Employee::<getter>
+    const m = /([\w.]+)\s*::\s*$/.exec(text);
+    const name = m && tn(m[1].split('.').pop());
+    const known = name && DICT.types[name];
+    items = known ? ownMembers(name, false).map(x => memberItem(x, { refOnly: true }))
+                  : (m && typeOfName(m[1], text.length, S) ? membersOf(typeOfName(m[1], text.length, S).n, false).map(x => memberItem(x, { refOnly: true })) : []);
+  } else if (prefix || explicit) {
+    items = plainItems(S, level, models);
+  } else items = [];
+
+  const p = prefix.toLowerCase();
+  items = items.filter(it => (it.member ? it.member.since : 8) <= level && it.text.toLowerCase().startsWith(p) && !(it.plain && it.text === prefix));
+  return { start: s, prefix, items };
+}
+
+// ---------------------------------------------------------------------------------------------- CodeMirror glue
+function install(CM) {
+  const esc = x => String(x).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  let opts = null, snip = null;
+
+  function load() {
+    if (!loading) loading = fetch('/api/completions').then(r => r.json()).then(d => { DICT = prepare(d); }).catch(() => { loading = null; });
+    return loading;
+  }
+
+  function hintFn(cm) {
+    if (!DICT || !opts.enabled()) return null;
+    const cur = cm.getCursor();
+    const r = suggestAt(cm.getRange({ line: 0, ch: 0 }, cur), opts.level(), cm.state.jstExplicit);
+    if (!r.items.length) return null;
+    const from = { line: cur.line, ch: cur.ch - r.prefix.length };
+    r.items.forEach(it => { it.render = renderItem; it.hint = pick; it.displayText = it.label; });
+    return { list: r.items, from, to: cur };
+  }
+
+  function renderItem(el, data, it) {
+    el.className += ' jst-hint' + (it.guess ? ' jst-guess' : '');
+    el.innerHTML = '<div class="jst-top"><span class="jst-name">' + esc(it.label) + '</span><span class="jst-sig">' + esc(it.sig || '') + '</span></div>'
+      + (it.desc ? '<div class="jst-desc">' + esc(it.desc) + (it.snippet ? ' · snippet' : '') + '</div>' : '');
+  }
+
+  function pick(cm, data, it) {
+    const from = data.from, to = data.to;
+    if (it.plain || it.refOnly) { cm.replaceRange(it.text, from, to); return; }
+    if (it.snippet) { insertSnippet(cm, from, to, it.snippet); return; }
+    const sig = it.member.sig, k = sig.indexOf(it.text + '(');
+    const hasArgs = k >= 0 && sig[k + it.text.length + 1] !== ')';
+    const next = cm.getRange(to, { line: to.line, ch: to.ch + 1 });
+    if (next === '(') { cm.replaceRange(it.text, from, to); return; }
+    cm.replaceRange(it.text + '()', from, to);
+    if (hasArgs) cm.setCursor({ line: from.line, ch: from.ch + it.text.length + 1 });
+  }
+
+  // ---- tiny snippet engine: ${1:placeholder} tab stops, ${0} = final cursor. Tab jumps to the next stop, Esc leaves.
+  function insertSnippet(cm, from, to, tpl) {
+    let text = '', last = 0, m;
+    const stops = [], re = /\$\{(\d+)(?::([^}]*))?\}/g;
+    while ((m = re.exec(tpl))) {
+      text += tpl.slice(last, m.index);
+      const ph = m[2] || '';
+      stops.push({ n: +m[1], start: text.length, len: ph.length });
+      text += ph; last = re.lastIndex;
+    }
+    text += tpl.slice(last);
+    clearSnippet();
+    cm.operation(() => {
+      cm.replaceRange(text, from, to);
+      const base = cm.indexFromPos(from);
+      const pos = i => cm.posFromIndex(base + i);
+      const order = stops.slice().sort((a, b) => (a.n || 99) - (b.n || 99));
+      const mk = { className: 'jst-stop', clearWhenEmpty: false, inclusiveLeft: true, inclusiveRight: true };
+      snip = { i: 0, end: pos(text.length), whole: cm.markText(pos(0), pos(text.length), { clearWhenEmpty: false, inclusiveRight: true }),
+               marks: order.map(s => ({ n: s.n, mark: s.len ? cm.markText(pos(s.start), pos(s.start + s.len), mk) : null, at: pos(s.start) })) };
+      const first = snip.marks.find(x => x.n !== 0);
+      if (first) selectStop(cm, first); else { clearSnippet(); cm.setCursor(pos(text.length)); }
+    });
+  }
+  function selectStop(cm, st) {
+    const r = st.mark && st.mark.find();
+    if (r) cm.setSelection(r.from, r.to); else cm.setCursor(st.at);
+  }
+  function clearSnippet() {
+    if (!snip) return;
+    snip.marks.forEach(x => x.mark && x.mark.clear());
+    snip.whole.clear(); snip = null;
+  }
+  /** Tab handler: returns true when it moved to the next tab stop. */
+  function nextStop(cm) {
+    if (!snip) return false;
+    const stops = snip.marks.filter(x => x.n !== 0);
+    snip.i++;
+    if (snip.i < stops.length) { selectStop(cm, stops[snip.i]); return true; }
+    const fin = snip.marks.find(x => x.n === 0);
+    const end = fin ? fin.at : snip.end;
+    clearSnippet(); cm.setCursor(end);
+    return true;
+  }
+
+  return {
+    /** opts: {enabled():bool, level():int, inBody(pos):bool} */
+    init(cm, o) {
+      opts = o;
+      load();
+      cm.on('inputRead', (c, ch) => {
+        if (opts.enabled() && ch.text.length === 1 && ch.text[0] === '.' && opts.inBody(c.getCursor())) Completion.trigger(c, false);
+      });
+      cm.on('cursorActivity', c => {
+        if (!snip) return;
+        const w = snip.whole.find(), cur = c.getCursor();
+        if (!w || CM.cmpPos(cur, w.from) < 0 || CM.cmpPos(cur, w.to) > 0) clearSnippet();
+      });
+    },
+    trigger(cm, explicit) {
+      if (!opts || !opts.enabled() || !opts.inBody(cm.getCursor())) return CM.Pass;
+      if (!DICT) { load().then(() => Completion.trigger(cm, explicit)); return undefined; }
+      cm.state.jstExplicit = !!explicit;
+      cm.showHint({ hint: hintFn, completeSingle: false, alignWithWord: true, closeCharacters: /[\s()\[\]{};:>,]/ });
+      return undefined;
+    },
+    /** Call from the Tab key: true = a snippet tab stop was used (do not indent). */
+    tab(cm) { return nextStop(cm); },
+    /** Esc / setting turned off. */
+    reset(cm) { clearSnippet(); if (cm.closeHint) cm.closeHint(); },
+  };
+}
+
+// ---------------------------------------------------------------------------------------------- exports
+const core = { setDictionary: d => { DICT = prepare(d); }, suggestAt, mask };
+if (typeof module !== 'undefined' && module.exports) module.exports = core;
+else if (typeof window !== 'undefined') window.Completion = Object.assign(install(window.CodeMirror), { _core: core });
+})();

@@ -1,0 +1,30 @@
+{
+  "id": 41,
+  "title": "Longest substring without repeating characters",
+  "statement": "Return the **length** of the longest substring that contains no repeating characters.\n\n  Example: `\"abcabcbb\"` → 3 (`\"abc\"`). Think about why this needs a sliding window.",
+  "returnType": "int",
+  "name": "longestUniqueSubstring",
+  "params": "String s",
+  "refBody": "Map<Character, Integer> last = new HashMap<>();\n  int best = 0, start = 0;\n  for (int i = 0; i < s.length(); i++) {\n      char c = s.charAt(i);\n      if (last.containsKey(c) && last.get(c) >= start) start = last.get(c) + 1;\n      last.put(c, i);\n      best = Math.max(best, i - start + 1);\n  }\n  return best;",
+  "cases": [
+    "\"abcabcbb\"",
+    "\"bbbbb\"",
+    "\"pwwkew\"",
+    "\"\"",
+    "\"dvdf\"",
+    "\"abba\"",
+    "\"tmmzuxt\""
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 12,
+  "accept": [
+    12
+  ],
+  "anchor": false,
+  "collector": "sliding window (two pointers + last-seen index map)",
+  "note": "The window's left edge depends on everything seen before it, and the window width changes as you go. That is a *stateful scan with backtracking of the left pointer* — not expressible as independent map/filter/collect steps. Loop / sliding window is the right answer; a forced stream one-liner would be slower or wrong.",
+  "nostream": true,
+  "require": [],
+  "forbid": []
+}

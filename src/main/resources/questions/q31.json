@@ -1,0 +1,36 @@
+{
+  "id": 31,
+  "title": "Concatenate names with reduce",
+  "statement": "Concatenate all employee names into one string **with `reduce`** (no separator, no `Collectors.joining`).\n  Then think about why `joining` is actually the better tool here (see the note after you solve it).",
+  "returnType": "String",
+  "name": "concatNames",
+  "params": "List<Employee> employees",
+  "refBody": "return employees.stream().map(Employee::getName).reduce(\"\", String::concat);",
+  "cases": [
+    "Data.emps1()",
+    "Data.emps2()",
+    "Data.noEmps()"
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 9,
+  "accept": [
+    9
+  ],
+  "anchor": false,
+  "collector": "map(Employee::getName).reduce(\"\", String::concat)",
+  "note": "`reduce` with `String::concat` builds a brand-new String at every step (O(n²) copying), and `reduce` is meant for *immutable* combining. `Collectors.joining` is a mutable reduction backed by one `StringBuilder` — linear time, supports delimiter/prefix/suffix, and states the intent.",
+  "nostream": false,
+  "require": [
+    {
+      "regex": "\\.reduce\\(",
+      "message": "Use reduce()"
+    }
+  ],
+  "forbid": [
+    {
+      "regex": "joining",
+      "message": "Don't use Collectors.joining for this one"
+    }
+  ]
+}

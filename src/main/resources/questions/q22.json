@@ -1,0 +1,26 @@
+{
+  "id": 22,
+  "title": "All distinct skills in the company",
+  "statement": "Every `Employee` has a `List<String> skills`. Return the set of distinct skills across all employees.",
+  "returnType": "Set<String>",
+  "name": "allSkills",
+  "params": "List<Employee> employees",
+  "refBody": "return employees.stream().flatMap(e -> e.getSkills().stream()).collect(Collectors.toSet());",
+  "cases": [
+    "Data.emps1()",
+    "Data.emps2()",
+    "Data.noEmps()"
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 7,
+  "accept": [
+    7
+  ],
+  "anchor": false,
+  "collector": "flatMap(e -> e.getSkills().stream()).collect(toSet())",
+  "note": null,
+  "nostream": false,
+  "require": [],
+  "forbid": []
+}

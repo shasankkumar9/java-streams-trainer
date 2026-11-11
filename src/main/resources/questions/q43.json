@@ -1,0 +1,31 @@
+{
+  "id": 43,
+  "title": "Join department names with prefix and suffix",
+  "statement": "Return the **distinct** department names, in first-seen order, formatted as `\"[HR | Eng | Sales]\"`\n  (delimiter `\" | \"`, prefix `\"[\"`, suffix `\"]\"`). An empty list gives `\"[]\"`.",
+  "returnType": "String",
+  "name": "joinDepts",
+  "params": "List<Employee> employees",
+  "refBody": "return employees.stream().map(Employee::getDept).distinct().collect(Collectors.joining(\" | \", \"[\", \"]\"));",
+  "cases": [
+    "Data.emps1()",
+    "Data.emps2()",
+    "Data.noEmps()"
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 13,
+  "accept": [
+    13
+  ],
+  "anchor": false,
+  "collector": "map(getDept).distinct().collect(joining(\" | \", \"[\", \"]\"))",
+  "note": null,
+  "nostream": false,
+  "require": [
+    {
+      "regex": "joining",
+      "message": "Use Collectors.joining(delimiter, prefix, suffix)"
+    }
+  ],
+  "forbid": []
+}

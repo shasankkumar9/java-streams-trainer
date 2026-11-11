@@ -1,0 +1,29 @@
+{
+  "id": 8,
+  "title": "Department with the most employees",
+  "statement": "Return the name of the department that has the most employees.\n  Return `null` if the list is empty. (Test data has a unique winner.)",
+  "returnType": "String",
+  "name": "deptWithMostEmployees",
+  "params": "List<Employee> employees",
+  "refBody": "return employees.stream().collect(Collectors.groupingBy(Employee::getDept, Collectors.counting()))\n          .entrySet().stream().max(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElse(null);",
+  "cases": [
+    "Data.emps1()",
+    "Data.emps2()",
+    "Data.emps3()",
+    "Data.noEmps()"
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 2,
+  "accept": [
+    1,
+    2,
+    3
+  ],
+  "anchor": false,
+  "collector": "groupingBy(getDept, counting()) → entrySet().stream().max(Map.Entry.comparingByValue())",
+  "note": null,
+  "nostream": false,
+  "require": [],
+  "forbid": []
+}

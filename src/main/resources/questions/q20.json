@@ -1,0 +1,32 @@
+{
+  "id": 20,
+  "title": "Partition words into palindromes and non-palindromes",
+  "statement": "`true` → palindromes, `false` → the rest. Ignore case (`\"Level\"` is a palindrome). The empty string counts as a palindrome.",
+  "returnType": "Map<Boolean, List<String>>",
+  "name": "partitionPalindromes",
+  "params": "List<String> words",
+  "refBody": "return words.stream().collect(Collectors.partitioningBy(w -> new StringBuilder(w).reverse().toString().equalsIgnoreCase(w)));",
+  "cases": [
+    "Data.L(\"level\",\"hello\",\"noon\",\"java\")",
+    "Data.L(\"Racecar\",\"stream\",\"A\")",
+    "Data.L(\"\",\"ab\",\"Aa\")",
+    "Data.L()"
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 6,
+  "accept": [
+    6
+  ],
+  "anchor": false,
+  "collector": "partitioningBy(w -> new StringBuilder(w).reverse().toString().equalsIgnoreCase(w))",
+  "note": null,
+  "nostream": false,
+  "require": [
+    {
+      "regex": "partitioningBy",
+      "message": "Use Collectors.partitioningBy"
+    }
+  ],
+  "forbid": []
+}

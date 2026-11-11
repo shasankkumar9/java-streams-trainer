@@ -1,0 +1,28 @@
+{
+  "id": 7,
+  "title": "Group employees by decade of age",
+  "statement": "Return a map whose key is the start of the age decade (28 → 20, 34 → 30, 45 → 40 ...)\n  and whose value is the list of employees in that decade.",
+  "returnType": "Map<Integer, List<Employee>>",
+  "name": "groupByAgeDecade",
+  "params": "List<Employee> employees",
+  "refBody": "return employees.stream().collect(Collectors.groupingBy(e -> e.getAge() / 10 * 10));",
+  "cases": [
+    "Data.emps1()",
+    "Data.emps2()",
+    "Data.noEmps()"
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 1,
+  "accept": [
+    1,
+    2,
+    3
+  ],
+  "anchor": false,
+  "collector": "groupingBy(e -> e.getAge() / 10 * 10)",
+  "note": null,
+  "nostream": false,
+  "require": [],
+  "forbid": []
+}

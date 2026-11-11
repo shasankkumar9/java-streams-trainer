@@ -1,0 +1,34 @@
+{
+  "id": 32,
+  "title": "Product of all numbers",
+  "statement": "Return the product of all numbers using `reduce`. The product of an empty list is **1**.\n  Watch out for `int` overflow: results are returned as `long`.",
+  "returnType": "long",
+  "name": "productOfAll",
+  "params": "List<Integer> nums",
+  "refBody": "return nums.stream().mapToLong(Integer::longValue).reduce(1L, (a, b) -> a * b);",
+  "cases": [
+    "Data.L(1,2,3,4,5)",
+    "Data.L(7)",
+    "Data.L()",
+    "Data.L(2,3,0,9)",
+    "Data.L(-2,3,-4)",
+    "Data.L(100000,100000,10)"
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 9,
+  "accept": [
+    9
+  ],
+  "anchor": false,
+  "collector": "mapToLong(Integer::longValue).reduce(1L, (a, b) -> a * b)",
+  "note": null,
+  "nostream": false,
+  "require": [
+    {
+      "regex": "\\.reduce\\(",
+      "message": "Use reduce()"
+    }
+  ],
+  "forbid": []
+}

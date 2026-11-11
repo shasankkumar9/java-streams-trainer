@@ -1,0 +1,26 @@
+{
+  "id": 38,
+  "title": "First order per customer",
+  "statement": "Return one order per customer — the first one seen — in the original order.",
+  "returnType": "List<Order>",
+  "name": "firstOrderPerCustomer",
+  "params": "List<Order> orders",
+  "refBody": "return new ArrayList<>(orders.stream().collect(Collectors.toMap(Order::getCustomerId, Function.identity(), (a, b) -> a, LinkedHashMap::new)).values());",
+  "cases": [
+    "Data.ordersA()",
+    "Data.ordersB()",
+    "Data.noOrders()"
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 11,
+  "accept": [
+    11
+  ],
+  "anchor": false,
+  "collector": "toMap(Order::getCustomerId, identity(), (a, b) -> a, LinkedHashMap::new).values()",
+  "note": null,
+  "nostream": false,
+  "require": [],
+  "forbid": []
+}

@@ -1,0 +1,29 @@
+{
+  "id": 6,
+  "title": "Group words by their length",
+  "statement": "Return a map from word length to the list of words with that length (original order inside each list).",
+  "returnType": "Map<Integer, List<String>>",
+  "name": "groupWordsByLength",
+  "params": "List<String> words",
+  "refBody": "return words.stream().collect(Collectors.groupingBy(String::length));",
+  "cases": [
+    "Data.L(\"apple\",\"bat\",\"cat\",\"dog\",\"eagle\",\"fig\",\"grape\")",
+    "Data.L(\"a\",\"bb\",\"cc\",\"ddd\")",
+    "Data.L()",
+    "Data.L(\"same\",\"word\",\"list\",\"test\")"
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 1,
+  "accept": [
+    1,
+    2,
+    3
+  ],
+  "anchor": false,
+  "collector": "groupingBy(String::length)",
+  "note": null,
+  "nostream": false,
+  "require": [],
+  "forbid": []
+}

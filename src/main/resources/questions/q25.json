@@ -1,0 +1,28 @@
+{
+  "id": 25,
+  "title": "Second highest salary",
+  "statement": "Return the second highest **distinct** salary, or `Optional.empty()` if there are fewer than two distinct salaries.\n  (If two people share the top salary, the second highest is the next *lower* amount.)",
+  "returnType": "Optional<Double>",
+  "name": "secondHighestSalary",
+  "params": "List<Employee> employees",
+  "refBody": "return employees.stream().map(Employee::getSalary).distinct().sorted(Comparator.reverseOrder()).skip(1).findFirst();",
+  "cases": [
+    "Data.emps1()",
+    "Data.emps4()",
+    "Data.sameSalary()",
+    "Data.oneEmp()",
+    "Data.noEmps()"
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 8,
+  "accept": [
+    8
+  ],
+  "anchor": true,
+  "collector": "map(getSalary).distinct().sorted(reverseOrder()).skip(1).findFirst()",
+  "note": null,
+  "nostream": false,
+  "require": [],
+  "forbid": []
+}

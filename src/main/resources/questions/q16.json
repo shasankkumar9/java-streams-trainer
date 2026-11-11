@@ -1,0 +1,27 @@
+{
+  "id": 16,
+  "title": "Zip two lists into a map",
+  "statement": "Given two lists of equal length (names and ages), build a `Map<String, Integer>` from name to age.",
+  "returnType": "Map<String, Integer>",
+  "name": "zipToMap",
+  "params": "List<String> names, List<Integer> ages",
+  "refBody": "return IntStream.range(0, names.size()).boxed().collect(Collectors.toMap(names::get, ages::get));",
+  "cases": [
+    "Data.L(\"Ann\",\"Bob\",\"Cy\"), Data.L(30,25,41)",
+    "Data.L(\"x\"), Data.L(1)",
+    "Data.L(), Data.L()",
+    "Data.L(\"a\",\"b\",\"c\",\"d\"), Data.L(1,2,3,4)"
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 5,
+  "accept": [
+    5
+  ],
+  "anchor": false,
+  "collector": "IntStream.range(0, n).boxed().collect(toMap(names::get, ages::get))",
+  "note": null,
+  "nostream": false,
+  "require": [],
+  "forbid": []
+}

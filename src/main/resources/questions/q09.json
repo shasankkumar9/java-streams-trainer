@@ -1,0 +1,28 @@
+{
+  "id": 9,
+  "title": "Group students by grade",
+  "statement": "Compute a grade from the score: **A** if score ≥ 80, **B** if score ≥ 60, otherwise **C**.\n  Return a map from grade to the *names* of the students with that grade.\n  Only grades that actually occur appear in the map.",
+  "returnType": "Map<String, List<String>>",
+  "name": "studentsByGrade",
+  "params": "List<Student> students",
+  "refBody": "return students.stream().collect(Collectors.groupingBy(\n          s -> s.getScore() >= 80 ? \"A\" : s.getScore() >= 60 ? \"B\" : \"C\",\n          Collectors.mapping(Student::getName, Collectors.toList())));",
+  "cases": [
+    "Data.students1()",
+    "Data.students2()",
+    "Data.noStudents()"
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 1,
+  "accept": [
+    1,
+    2,
+    3
+  ],
+  "anchor": false,
+  "collector": "groupingBy(s -> grade(s), mapping(Student::getName, toList()))",
+  "note": null,
+  "nostream": false,
+  "require": [],
+  "forbid": []
+}

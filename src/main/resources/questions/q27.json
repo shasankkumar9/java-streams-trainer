@@ -1,0 +1,28 @@
+{
+  "id": 27,
+  "title": "Top 3 most frequent words",
+  "statement": "Return the 3 most frequent words, most frequent first. Break ties **alphabetically**. Return fewer if there are fewer distinct words.",
+  "returnType": "List<String>",
+  "name": "top3Frequent",
+  "params": "List<String> words",
+  "refBody": "return words.stream().collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))\n          .entrySet().stream()\n          .sorted(Map.Entry.<String, Long>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey()))\n          .limit(3).map(Map.Entry::getKey).collect(Collectors.toList());",
+  "cases": [
+    "Data.L(\"a\",\"b\",\"a\",\"c\",\"b\",\"a\",\"d\")",
+    "Data.L(\"x\",\"y\",\"z\",\"x\",\"z\")",
+    "Data.L(\"one\",\"two\")",
+    "Data.L()",
+    "Data.L(\"b\",\"a\",\"b\",\"a\",\"c\")"
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 8,
+  "accept": [
+    8
+  ],
+  "anchor": false,
+  "collector": "groupingBy(identity(), counting()) → entrySet().stream().sorted(value desc, key asc).limit(3)",
+  "note": null,
+  "nostream": false,
+  "require": [],
+  "forbid": []
+}

@@ -1,0 +1,30 @@
+{
+  "id": 11,
+  "title": "First repeating character",
+  "statement": "Return the first character (by position of its **first** occurrence) that appears more than once in the string.\n  Return `null` if every character is unique.\n\n  Example: `\"abcba\"` → `'a'` (a appears twice, and it comes first).",
+  "returnType": "Character",
+  "name": "firstRepeatingChar",
+  "params": "String s",
+  "refBody": "return s.chars().mapToObj(c -> (char) c)\n          .collect(Collectors.groupingBy(Function.identity(), LinkedHashMap::new, Collectors.counting()))\n          .entrySet().stream().filter(e -> e.getValue() > 1).map(Map.Entry::getKey).findFirst().orElse(null);",
+  "cases": [
+    "\"swiss\"",
+    "\"abcba\"",
+    "\"abc\"",
+    "\"\"",
+    "\"programming\"",
+    "\"aabbcc\"",
+    "\"xyzzy\""
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 4,
+  "accept": [
+    4
+  ],
+  "anchor": true,
+  "collector": "groupingBy(Function.identity(), LinkedHashMap::new, counting()) → first entry with count > 1",
+  "note": null,
+  "nostream": false,
+  "require": [],
+  "forbid": []
+}

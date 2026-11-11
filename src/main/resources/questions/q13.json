@@ -1,0 +1,28 @@
+{
+  "id": 13,
+  "title": "Group numbers by parity, keep first-seen order",
+  "statement": "Group the numbers into the keys `\"even\"` and `\"odd\"`. Inside each group keep the original order, **and** the map itself\n  must list the group that was seen first first (so you need a `LinkedHashMap`). Negative numbers: −3 is odd.",
+  "returnType": "Map<String, List<Integer>>",
+  "name": "groupByParity",
+  "params": "List<Integer> nums",
+  "refBody": "return nums.stream().collect(Collectors.groupingBy(n -> n % 2 == 0 ? \"even\" : \"odd\", LinkedHashMap::new, Collectors.toList()));",
+  "cases": [
+    "Data.L(1,2,3,4,5,6)",
+    "Data.L(4,7,2,9)",
+    "Data.L(-3,-2,0,5)",
+    "Data.L()",
+    "Data.L(8)"
+  ],
+  "visible": 2,
+  "ordered": true,
+  "pattern": 4,
+  "accept": [
+    4
+  ],
+  "anchor": false,
+  "collector": "groupingBy(classifier, LinkedHashMap::new, toList())",
+  "note": null,
+  "nostream": false,
+  "require": [],
+  "forbid": []
+}

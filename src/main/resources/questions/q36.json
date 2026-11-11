@@ -1,0 +1,27 @@
+{
+  "id": 36,
+  "title": "Sort a map by the size of its lists",
+  "statement": "Given a `Map<String, List<Employee>>`, return a map whose entries are ordered by **list size descending**\n  (ties: key A→Z). The returned map must keep that order, so it must be a `LinkedHashMap`.",
+  "returnType": "Map<String, List<Employee>>",
+  "name": "sortBySizeDesc",
+  "params": "Map<String, List<Employee>> byDept",
+  "refBody": "return byDept.entrySet().stream()\n          .sorted((a, b) -> {\n              int c = Integer.compare(b.getValue().size(), a.getValue().size());\n              return c != 0 ? c : a.getKey().compareTo(b.getKey());\n          })\n          .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (x, y) -> x, LinkedHashMap::new));",
+  "cases": [
+    "Data.byDept(Data.emps1())",
+    "Data.byDept(Data.emps2())",
+    "Data.byDept(Data.emps3())",
+    "Data.byDept(Data.noEmps())"
+  ],
+  "visible": 2,
+  "ordered": true,
+  "pattern": 10,
+  "accept": [
+    10
+  ],
+  "anchor": false,
+  "collector": "entrySet().stream().sorted(by size desc).collect(toMap(k, v, (a, b) -> a, LinkedHashMap::new))",
+  "note": null,
+  "nostream": false,
+  "require": [],
+  "forbid": []
+}

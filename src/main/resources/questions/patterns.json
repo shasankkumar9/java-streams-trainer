@@ -1,0 +1,19 @@
+{
+  "1": "Group (groupingBy)",
+  "2": "Count per group (groupingBy + counting)",
+  "3": "Aggregate per group (averaging / summing / min / maxBy)",
+  "4": "Order-preserving group (LinkedHashMap)",
+  "5": "Lookup (toMap)",
+  "6": "Partition (partitioningBy)",
+  "7": "Flatten (flatMap)",
+  "8": "Top-N / Kth (sorted + skip/limit)",
+  "9": "Reduction (reduce / sum / max)",
+  "10": "Sorting (Comparator chains)",
+  "11": "Distinct-by-key",
+  "12": "Stateful-scan recognition (loop, not stream)",
+  "13": "String joining (joining)",
+  "14": "Match / Count (anyMatch / allMatch / count)",
+  "15": "Summary statistics",
+  "16": "Primitive streams (IntStream)",
+  "17": "Collect into structure (toCollection)"
+}

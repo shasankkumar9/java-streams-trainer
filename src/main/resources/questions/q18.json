@@ -1,0 +1,31 @@
+{
+  "id": 18,
+  "title": "Partition employees by salary",
+  "statement": "Partition the employees into `true` = salary **strictly above** 60000 and `false` = 60000 or less.\n  Both keys must be present even when a side is empty.",
+  "returnType": "Map<Boolean, List<Employee>>",
+  "name": "partitionBySalary",
+  "params": "List<Employee> employees",
+  "refBody": "return employees.stream().collect(Collectors.partitioningBy(e -> e.getSalary() > 60000));",
+  "cases": [
+    "Data.emps1()",
+    "Data.emps2()",
+    "Data.noEmps()"
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 6,
+  "accept": [
+    6
+  ],
+  "anchor": false,
+  "collector": "partitioningBy(e -> e.getSalary() > 60000)",
+  "note": null,
+  "nostream": false,
+  "require": [
+    {
+      "regex": "partitioningBy",
+      "message": "Use Collectors.partitioningBy"
+    }
+  ],
+  "forbid": []
+}

@@ -1,0 +1,27 @@
+{
+  "id": 21,
+  "title": "Flatten, sort and de-duplicate",
+  "statement": "Flatten a `List<List<Integer>>` into one sorted `List<Integer>` with duplicates removed.",
+  "returnType": "List<Integer>",
+  "name": "flattenSortedDistinct",
+  "params": "List<List<Integer>> lists",
+  "refBody": "return lists.stream().flatMap(List::stream).distinct().sorted().collect(Collectors.toList());",
+  "cases": [
+    "Data.nested(\"3 1 2\", \"2 5\", \"1 9\")",
+    "Data.nested(\"5 5 5\", \"\")",
+    "Data.nested()",
+    "Data.nested(\"\", \"\")"
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 7,
+  "accept": [
+    7
+  ],
+  "anchor": false,
+  "collector": "flatMap(List::stream).distinct().sorted()",
+  "note": null,
+  "nostream": false,
+  "require": [],
+  "forbid": []
+}

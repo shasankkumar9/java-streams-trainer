@@ -1,0 +1,16 @@
+[
+  { "match": "symbol:\\s*class var\\b",                                    "since": 10, "alt": "declare the type explicitly (`var` is not available)" },
+  { "match": "symbol:\\s*method toList\\(\\)",                             "since": 16, "alt": "use collect(Collectors.toList())" },
+  { "match": "symbol:\\s*method isBlank\\(\\)",                            "since": 11, "alt": "use s.trim().isEmpty()" },
+  { "match": "symbol:\\s*method lines\\(\\)",                              "since": 11, "alt": "use s.split(\"\\\\R\")" },
+  { "match": "symbol:\\s*method repeat\\(",                                "since": 11, "alt": "build the string with a loop or StringBuilder" },
+  { "match": "symbol:\\s*method takeWhile\\(",                             "since": 9,  "alt": "use filter plus a loop, or an IntStream.range bound" },
+  { "match": "symbol:\\s*method dropWhile\\(",                             "since": 9,  "alt": "use skip(n) or a loop" },
+  { "match": "symbol:\\s*method teeing\\(",                                "since": 12, "alt": "collect twice or use a custom collector" },
+  { "match": "symbol:\\s*method isEmpty\\(\\).*location:.*Optional",       "since": 11, "alt": "use !opt.isPresent()" },
+  { "match": "symbol:\\s*method (of|copyOf|entry|ofEntries)\\(.*location:\\s*interface (java\\.util\\.)?(List|Set|Map)\\b", "since": 9, "alt": "use Arrays.asList(...) or new ArrayList<>() / new HashMap<>()" },
+  { "match": "symbol:\\s*method (or|ifPresentOrElse|stream)\\(.*location:.*Optional", "since": 9, "alt": "use isPresent()/orElse instead" },
+  { "match": "symbol:\\s*method (filtering|flatMapping)\\(",               "since": 9,  "alt": "filter/flatMap before collecting" },
+  { "match": "symbol:\\s*method (toUnmodifiableList|toUnmodifiableSet|toUnmodifiableMap)\\(", "since": 10, "alt": "use toList()/toSet()/toMap() (optionally wrap with Collections.unmodifiable*)" },
+  { "match": "symbol:\\s*method mapMulti\\(",                              "since": 16, "alt": "use flatMap" }
+]

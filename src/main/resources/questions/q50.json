@@ -1,0 +1,31 @@
+{
+  "id": 50,
+  "title": "Department names as a TreeSet",
+  "statement": "Return the distinct department names as a `TreeSet` (sorted, no duplicates).",
+  "returnType": "TreeSet<String>",
+  "name": "sortedDepartments",
+  "params": "List<Employee> employees",
+  "refBody": "return employees.stream().map(Employee::getDept).collect(Collectors.toCollection(TreeSet::new));",
+  "cases": [
+    "Data.emps1()",
+    "Data.emps2()",
+    "Data.noEmps()"
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 17,
+  "accept": [
+    17
+  ],
+  "anchor": false,
+  "collector": "map(getDept).collect(Collectors.toCollection(TreeSet::new))",
+  "note": null,
+  "nostream": false,
+  "require": [
+    {
+      "regex": "toCollection",
+      "message": "Use Collectors.toCollection(TreeSet::new)"
+    }
+  ],
+  "forbid": []
+}

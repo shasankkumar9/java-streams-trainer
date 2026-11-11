@@ -1,0 +1,27 @@
+{
+  "id": 30,
+  "title": "Longest word",
+  "statement": "Return the longest word, or `Optional.empty()` for an empty list. (Test data has a unique longest word.)",
+  "returnType": "Optional<String>",
+  "name": "longestWord",
+  "params": "List<String> words",
+  "refBody": "return words.stream().max(Comparator.comparingInt(String::length));",
+  "cases": [
+    "Data.L(\"stream\",\"collector\",\"map\",\"filter\")",
+    "Data.L(\"a\")",
+    "Data.L()",
+    "Data.L(\"hi\",\"hello\",\"hey\")"
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 9,
+  "accept": [
+    9
+  ],
+  "anchor": false,
+  "collector": "max(Comparator.comparingInt(String::length))  — or reduce((a, b) -> a.length() >= b.length() ? a : b)",
+  "note": null,
+  "nostream": false,
+  "require": [],
+  "forbid": []
+}

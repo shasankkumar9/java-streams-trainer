@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Java Streams Trainer</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="vendor/codemirror.css">
+<link rel="stylesheet" href="vendor/material-darker.css">
+<link rel="stylesheet" href="vendor/eclipse.css">
+<link rel="stylesheet" href="vendor/show-hint.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="topbar">
+  <button id="menuBtn" class="icon-btn" title="Questions" aria-label="Questions">☰</button>
+  <div class="brand"><span class="logo">{ }</span> Java Streams Trainer</div>
+  <div class="progress">
+    <div class="bar"><div id="barFill"></div></div>
+    <span id="progText">0 / 50 solved</span>
+    <span id="todayChip" class="chip" title="The playbook suggests ~5 questions a day">Today 0/5</span>
+  </div>
+  <div class="spacer"></div>
+  <button id="helpBtn" class="btn ghost">Help</button>
+  <button id="settingsBtn" class="btn ghost">⚙ Settings</button>
+</header>
+
+<div id="app">
+  <nav id="sidebar">
+    <div class="side-head">
+      <input id="search" type="search" placeholder="Search questions…" autocomplete="off">
+      <div id="filters" class="filters">
+        <button data-f="all" class="on">All</button><button data-f="todo">To do</button><button data-f="done">Done</button><button data-f="anchor">★ Anchors</button>
+      </div>
+    </div>
+    <div id="list"></div>
+  </nav>
+
+  <section id="problem">
+    <div class="p-head">
+      <div class="p-title"><span id="qNum"></span><h1 id="qTitle"></h1></div>
+      <div class="p-nav"><button id="prevBtn" class="btn ghost" title="Previous">←</button><button id="nextBtn" class="btn ghost" title="Next">→</button></div>
+    </div>
+    <div class="tabs" id="ptabs">
+      <button data-t="desc" class="on">Description</button><button data-t="models">Given classes</button><button data-t="key">Answer key</button>
+    </div>
+    <div id="pbody"></div>
+  </section>
+
+  <section id="work">
+    <div class="toolbar">
+      <label class="guess" title="Playbook step 3: name the pattern BEFORE you start">
+        Pattern:
+        <select id="guess"></select>
+      </label>
+      <label class="guess" title="Language level: your code is compiled with javac --release N, so syntax and APIs match that Java version">
+        Java:
+        <select id="level"></select>
+      </label>
+      <span id="levelBadge" class="chip" title="Active language level (the first locked line of the editor)">Java 17</span>
+      <span id="timer" class="timer" title="Target: 5–8 minutes per question">⏱ 00:00</span>
+      <div class="spacer"></div>
+      <button id="fmtBtn" class="btn ghost" title="Re-indent your code">Format</button>
+      <button id="resetBtn" class="btn ghost" title="Restore the starter code">Reset</button>
+      <button id="runBtn" class="btn" title="Run sample tests (Ctrl/Cmd + ')">▶ Run</button>
+      <button id="submitBtn" class="btn primary" title="Run all tests incl. hidden (Ctrl/Cmd + Enter)">Submit</button>
+    </div>
+    <div id="editor"></div>
+    <div id="split" title="Drag to resize"></div>
+    <div id="results"><div class="placeholder">Write your stream pipeline in the editable area, then <b>Run</b> (sample tests) or <b>Submit</b> (all tests, incl. hidden).<br><span class="kbd">Ctrl/⌘ + '</span> run &nbsp; <span class="kbd">Ctrl/⌘ + Enter</span> submit</div></div>
+  </section>
+</div>
+
+<dialog id="settings">
+  <form method="dialog">
+    <h2>Settings</h2>
+    <div class="grid">
+      <label>Theme <select id="s_theme"><option value="dark">Dark</option><option value="light">Light</option></select></label>
+      <label>Editor font size <span id="s_fontSizeVal"></span><input id="s_fontSize" type="range" min="11" max="24" step="1"></label>
+      <label>Tab size <select id="s_tabSize"><option value="2">2 spaces</option><option value="4">4 spaces</option></select></label>
+      <label class="chk"><input id="s_wrap" type="checkbox"> Wrap long lines</label>
+      <label class="chk"><input id="s_lineNumbers" type="checkbox"> Line numbers</label>
+      <label class="chk"><input id="s_autoClose" type="checkbox"> Auto-close brackets &amp; quotes</label>
+      <label class="chk"><input id="s_activeLine" type="checkbox"> Highlight current line</label>
+      <label class="chk"><input id="s_showTimer" type="checkbox"> Show question timer</label>
+      <label class="chk"><input id="s_hidePatterns" type="checkbox"> Hide pattern names until solved (drill mode)</label>
+      <label class="chk col"><span><input id="s_suggestions" type="checkbox"> Code suggestions</span>
+        <small class="muted">Off by default, like a real interview (no autocomplete). When on: type <code>.</code> or press Ctrl+Space for a dictionary-based
+        popup (Stream, Collectors, Comparator, Optional, String, ... and the getters of Employee/Student/Order), filtered by the Java level.
+        It is a heuristic, not true type-aware completion, so it can guess wrong.</small></label>
+    </div>
+    <div class="dlg-foot">
+      <button id="resetProgress" type="button" class="btn danger">Reset all progress</button>
+      <div class="spacer"></div>
+      <button class="btn primary" value="close">Done</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="help">
+  <form method="dialog">
+    <h2>How this works</h2>
+    <ul class="helpl">
+      <li><b>Everything is implemented for you</b> — you only type the body of the method (the white area). The grey lines are locked.</li>
+      <li><b>Run</b> executes the 2 sample tests. <b>Submit</b> runs <i>all</i> tests, including hidden edge cases (empty input, ties, duplicates…), like LeetCode / HackerRank.</li>
+      <li>Your code is compiled and run in a separate JVM on <i>your</i> machine with a 2 s per-test limit. <code>System.out</code> output is shown under the failing test.</li>
+      <li>Some questions add a <b>constraint</b> (e.g. “must use <code>reduce</code>”, “no boxing”). Breaking one gives <i>Constraint Not Met</i> even if the output is right.</li>
+      <li><b>Playbook:</b> pick the <b>Pattern</b> in the toolbar <i>before</i> coding, aim for 5–8 minutes, ~5 questions a day, and redo the ★ anchor questions cold after a week.</li>
+      <li>Questions 39–41 are <i>recognition</i> drills — a loop is the right answer there.</li>
+      <li><b>Java: 8 / 17</b> picks the language level your code is compiled at (<code>javac --release</code>), so <code>var</code>, <code>Stream.toList()</code>, <code>List.of</code> … only work on 17. Switching keeps your code; run again yourself. Solved status is tracked per level.</li>
+      <li><b>Code suggestions</b> (Settings, off by default): <code>.</code> or <code>Ctrl+Space</code> opens suggestions; <code>Tab</code> jumps between the blanks of an inserted snippet.</li>
+    </ul>
+    <div class="dlg-foot"><div class="spacer"></div><button class="btn primary" value="close">Got it</button></div>
+  </form>
+</dialog>
+
+<script src="vendor/codemirror.js"></script>
+<script src="vendor/clike.js"></script>
+<script src="vendor/closebrackets.js"></script>
+<script src="vendor/matchbrackets.js"></script>
+<script src="vendor/active-line.js"></script>
+<script src="vendor/runmode.js"></script>
+<script src="vendor/show-hint.js"></script>
+<script src="completion.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

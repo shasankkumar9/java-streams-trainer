@@ -1,0 +1,27 @@
+{
+  "id": 35,
+  "title": "Sort strings by length, then alphabetically",
+  "statement": "Sort the strings by length (shortest first); strings of equal length go in natural alphabetical order.",
+  "returnType": "List<String>",
+  "name": "sortByLengthThenAlpha",
+  "params": "List<String> words",
+  "refBody": "return words.stream().sorted(Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder())).collect(Collectors.toList());",
+  "cases": [
+    "Data.L(\"pear\",\"fig\",\"apple\",\"kiwi\",\"date\",\"banana\")",
+    "Data.L(\"b\",\"a\",\"c\")",
+    "Data.L()",
+    "Data.L(\"bb\",\"aa\",\"c\",\"b\")"
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 10,
+  "accept": [
+    10
+  ],
+  "anchor": false,
+  "collector": "sorted(comparingInt(String::length).thenComparing(naturalOrder()))",
+  "note": null,
+  "nostream": false,
+  "require": [],
+  "forbid": []
+}

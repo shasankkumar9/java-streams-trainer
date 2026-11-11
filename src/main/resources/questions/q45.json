@@ -1,0 +1,31 @@
+{
+  "id": 45,
+  "title": "Is everyone above 30000?",
+  "statement": "Return `true` if **all** employees earn strictly more than 30000. (An empty list satisfies this vacuously.)",
+  "returnType": "boolean",
+  "name": "allAbove30000",
+  "params": "List<Employee> employees",
+  "refBody": "return employees.stream().allMatch(e -> e.getSalary() > 30000);",
+  "cases": [
+    "Data.emps1()",
+    "Data.emps2()",
+    "Data.noEmps()"
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 14,
+  "accept": [
+    14
+  ],
+  "anchor": false,
+  "collector": "allMatch(e -> e.getSalary() > 30000)",
+  "note": null,
+  "nostream": false,
+  "require": [
+    {
+      "regex": "allMatch",
+      "message": "Use allMatch"
+    }
+  ],
+  "forbid": []
+}

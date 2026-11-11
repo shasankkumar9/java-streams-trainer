@@ -1,0 +1,32 @@
+{
+  "id": 17,
+  "title": "List → Map by id, duplicates must throw",
+  "statement": "Convert the list to a `Map<Integer, Employee>` keyed by employee id.\n  If two employees share the same id the method must **throw** (an `IllegalStateException`) — do **not** silently merge.",
+  "returnType": "Map<Integer, Employee>",
+  "name": "toMapById",
+  "params": "List<Employee> employees",
+  "refBody": "return employees.stream().collect(Collectors.toMap(Employee::getId, Function.identity()));",
+  "cases": [
+    "Data.emps1()",
+    "Data.emps2()",
+    "Data.empsDupIds()",
+    "Data.noEmps()"
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 5,
+  "accept": [
+    5
+  ],
+  "anchor": false,
+  "collector": "toMap(Employee::getId, Function.identity())  — the 2-arg overload throws IllegalStateException on duplicate keys",
+  "note": null,
+  "nostream": false,
+  "require": [
+    {
+      "regex": "toMap",
+      "message": "Use Collectors.toMap"
+    }
+  ],
+  "forbid": []
+}

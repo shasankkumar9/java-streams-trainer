@@ -1,0 +1,29 @@
+{
+  "id": 3,
+  "title": "Average salary per department",
+  "statement": "Return a map from department name to the average salary of its employees.",
+  "returnType": "Map<String, Double>",
+  "name": "avgSalaryByDept",
+  "params": "List<Employee> employees",
+  "refBody": "return employees.stream().collect(Collectors.groupingBy(Employee::getDept, Collectors.averagingDouble(Employee::getSalary)));",
+  "cases": [
+    "Data.emps1()",
+    "Data.emps2()",
+    "Data.noEmps()",
+    "Data.emps3()"
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 3,
+  "accept": [
+    1,
+    2,
+    3
+  ],
+  "anchor": false,
+  "collector": "groupingBy(getDept, averagingDouble(getSalary))",
+  "note": null,
+  "nostream": false,
+  "require": [],
+  "forbid": []
+}

@@ -1,0 +1,28 @@
+{
+  "id": 4,
+  "title": "Highest-paid employee in each department",
+  "statement": "Return a map from department name to its highest-paid employee.\n  (Test data has no salary ties inside a department.)",
+  "returnType": "Map<String, Employee>",
+  "name": "highestPaidByDept",
+  "params": "List<Employee> employees",
+  "refBody": "return employees.stream().collect(Collectors.groupingBy(Employee::getDept,\n          Collectors.collectingAndThen(Collectors.maxBy(Comparator.comparingDouble(Employee::getSalary)), Optional::get)));",
+  "cases": [
+    "Data.emps1()",
+    "Data.emps2()",
+    "Data.noEmps()"
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 3,
+  "accept": [
+    1,
+    2,
+    3
+  ],
+  "anchor": false,
+  "collector": "groupingBy(getDept, collectingAndThen(maxBy(comparingDouble(getSalary)), Optional::get))  — or toMap + BinaryOperator.maxBy",
+  "note": null,
+  "nostream": false,
+  "require": [],
+  "forbid": []
+}

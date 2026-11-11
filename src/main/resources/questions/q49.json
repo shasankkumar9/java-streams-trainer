@@ -1,0 +1,33 @@
+{
+  "id": 49,
+  "title": "Sum and average of an int[] without boxing",
+  "statement": "Return `new double[] { sum, average }` for the array, staying on primitive streams (**no `boxed()` / `Integer`**).\n  An empty array gives `{0.0, 0.0}`.",
+  "returnType": "double[]",
+  "name": "sumAndAverage",
+  "params": "int[] arr",
+  "refBody": "return new double[] { Arrays.stream(arr).sum(), Arrays.stream(arr).average().orElse(0) };",
+  "cases": [
+    "new int[]{1,2,3,4}",
+    "new int[]{10}",
+    "new int[]{}",
+    "new int[]{-5,5,10}",
+    "new int[]{7,8}"
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 16,
+  "accept": [
+    16
+  ],
+  "anchor": false,
+  "collector": "Arrays.stream(arr) → IntStream: sum(), average().orElse(0)",
+  "note": null,
+  "nostream": false,
+  "require": [],
+  "forbid": [
+    {
+      "regex": "boxed\\(\\)|Integer",
+      "message": "Stay primitive: no boxing"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": 48,
+  "title": "Word-length statistics",
+  "statement": "Return summary statistics of the word lengths (an `IntSummaryStatistics`).",
+  "returnType": "IntSummaryStatistics",
+  "name": "wordLengthStats",
+  "params": "List<String> words",
+  "refBody": "return words.stream().mapToInt(String::length).summaryStatistics();",
+  "cases": [
+    "Data.L(\"hi\",\"hello\",\"hey\")",
+    "Data.L(\"a\")",
+    "Data.L()",
+    "Data.L(\"stream\",\"collector\",\"map\")"
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 15,
+  "accept": [
+    15
+  ],
+  "anchor": false,
+  "collector": "mapToInt(String::length).summaryStatistics()",
+  "note": null,
+  "nostream": false,
+  "require": [
+    {
+      "regex": "summaryStatistics",
+      "message": "Use summaryStatistics()"
+    }
+  ],
+  "forbid": []
+}

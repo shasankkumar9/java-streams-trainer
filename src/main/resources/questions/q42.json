@@ -1,0 +1,31 @@
+{
+  "id": 42,
+  "title": "Join employee names",
+  "statement": "Join all employee names into one string like `\"Alice, Bob, Carol\"`.",
+  "returnType": "String",
+  "name": "joinNames",
+  "params": "List<Employee> employees",
+  "refBody": "return employees.stream().map(Employee::getName).collect(Collectors.joining(\", \"));",
+  "cases": [
+    "Data.emps1()",
+    "Data.emps2()",
+    "Data.noEmps()"
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 13,
+  "accept": [
+    13
+  ],
+  "anchor": false,
+  "collector": "map(getName).collect(Collectors.joining(\", \"))",
+  "note": null,
+  "nostream": false,
+  "require": [
+    {
+      "regex": "joining",
+      "message": "Use Collectors.joining"
+    }
+  ],
+  "forbid": []
+}

@@ -1,0 +1,29 @@
+{
+  "id": 12,
+  "title": "First non-repeating character",
+  "statement": "Return the first character that appears **exactly once** in the string, or `null` if there is none.\n\n  Example: `\"swiss\"` → `'w'`.",
+  "returnType": "Character",
+  "name": "firstNonRepeatingChar",
+  "params": "String s",
+  "refBody": "return s.chars().mapToObj(c -> (char) c)\n          .collect(Collectors.groupingBy(Function.identity(), LinkedHashMap::new, Collectors.counting()))\n          .entrySet().stream().filter(e -> e.getValue() == 1).map(Map.Entry::getKey).findFirst().orElse(null);",
+  "cases": [
+    "\"swiss\"",
+    "\"leetcode\"",
+    "\"aabb\"",
+    "\"\"",
+    "\"aabbc\"",
+    "\"z\""
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 4,
+  "accept": [
+    4
+  ],
+  "anchor": false,
+  "collector": "groupingBy(identity(), LinkedHashMap::new, counting()) → first entry with count == 1",
+  "note": null,
+  "nostream": false,
+  "require": [],
+  "forbid": []
+}

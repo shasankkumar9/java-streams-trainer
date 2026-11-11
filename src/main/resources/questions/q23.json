@@ -1,0 +1,26 @@
+{
+  "id": 23,
+  "title": "Flatten dept map back into a salary-sorted list",
+  "statement": "Given a `Map<String, List<Employee>>` (dept → employees) return all employees in one list sorted by salary **ascending**.",
+  "returnType": "List<Employee>",
+  "name": "flattenBySalary",
+  "params": "Map<String, List<Employee>> byDept",
+  "refBody": "return byDept.values().stream().flatMap(List::stream)\n          .sorted(Comparator.comparingDouble(Employee::getSalary)).collect(Collectors.toList());",
+  "cases": [
+    "Data.byDept(Data.emps1())",
+    "Data.byDept(Data.emps2())",
+    "Data.byDept(Data.noEmps())"
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 7,
+  "accept": [
+    7
+  ],
+  "anchor": false,
+  "collector": "values().stream().flatMap(List::stream).sorted(comparingDouble(getSalary))",
+  "note": null,
+  "nostream": false,
+  "require": [],
+  "forbid": []
+}

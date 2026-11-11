@@ -1,0 +1,27 @@
+{
+  "id": 33,
+  "title": "Max of (salary − age)",
+  "statement": "Return the employee with the largest value of `salary - age`, or `Optional.empty()` for an empty list. Use a custom `Comparator`.",
+  "returnType": "Optional<Employee>",
+  "name": "maxBySalaryMinusAge",
+  "params": "List<Employee> employees",
+  "refBody": "return employees.stream().max(Comparator.comparingDouble(e -> e.getSalary() - e.getAge()));",
+  "cases": [
+    "Data.emps2()",
+    "Data.emps1()",
+    "Data.noEmps()",
+    "Data.emps3()"
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 9,
+  "accept": [
+    9
+  ],
+  "anchor": false,
+  "collector": "max(Comparator.comparingDouble(e -> e.getSalary() - e.getAge()))",
+  "note": null,
+  "nostream": false,
+  "require": [],
+  "forbid": []
+}

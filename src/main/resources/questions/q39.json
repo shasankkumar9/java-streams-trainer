@@ -1,0 +1,29 @@
+{
+  "id": 39,
+  "title": "First duplicate while scanning",
+  "statement": "Scan the string left to right and return the first character that you have **already seen** — i.e. the character whose\n  *second* occurrence comes earliest. Return `null` if there is none.\n\n  Example: `\"abcba\"` → `'b'` (unlike Q11, which returns `'a'`).\n\n  A plain loop is welcome here — the point is to see *why* this is a poor stream candidate (note after solving).",
+  "returnType": "Character",
+  "name": "firstDuplicateWhileScanning",
+  "params": "String s",
+  "refBody": "Set<Character> seen = new HashSet<>();\n  for (char c : s.toCharArray()) {\n      if (!seen.add(c)) return c;\n  }\n  return null;",
+  "cases": [
+    "\"abcba\"",
+    "\"swiss\"",
+    "\"abc\"",
+    "\"\"",
+    "\"abccba\"",
+    "\"xyzx\""
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 12,
+  "accept": [
+    12
+  ],
+  "anchor": true,
+  "collector": "loop + HashSet.add() returning false",
+  "note": "The scan carries state (\"what have I seen so far?\") and wants to stop at the first hit. A stream version needs a side-effecting predicate such as `filter(c -> !seen.add(c))` — it only works for sequential streams, is fragile, and reads worse than the 4-line loop. Recognising *stateful + early exit* ⇒ loop is the skill being tested.",
+  "nostream": true,
+  "require": [],
+  "forbid": []
+}

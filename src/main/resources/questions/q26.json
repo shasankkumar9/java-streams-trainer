@@ -1,0 +1,28 @@
+{
+  "id": 26,
+  "title": "3rd lowest score",
+  "statement": "Return the 3rd lowest **distinct** score, or `Optional.empty()` if there are fewer than three distinct scores.",
+  "returnType": "Optional<Integer>",
+  "name": "thirdLowestScore",
+  "params": "List<Integer> scores",
+  "refBody": "return scores.stream().distinct().sorted().skip(2).findFirst();",
+  "cases": [
+    "Data.L(70,55,90,55,60,82)",
+    "Data.L(10,20,30)",
+    "Data.L(5,5,5)",
+    "Data.L(1,2)",
+    "Data.L(9,8,7,6,5,4,3)"
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 8,
+  "accept": [
+    8
+  ],
+  "anchor": false,
+  "collector": "distinct().sorted().skip(2).findFirst()",
+  "note": null,
+  "nostream": false,
+  "require": [],
+  "forbid": []
+}

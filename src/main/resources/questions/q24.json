@@ -1,0 +1,28 @@
+{
+  "id": 24,
+  "title": "Distinct characters of a sentence",
+  "statement": "Split the sentence into words (on whitespace), then flatten into the set of all distinct characters used.\n  Spaces are not part of the result; case matters (`'H'` ≠ `'h'`).",
+  "returnType": "Set<Character>",
+  "name": "distinctChars",
+  "params": "String sentence",
+  "refBody": "return Arrays.stream(sentence.split(\"\\\\s+\")).flatMapToInt(String::chars).mapToObj(c -> (char) c).collect(Collectors.toSet());",
+  "cases": [
+    "\"hello world\"",
+    "\"java streams\"",
+    "\"\"",
+    "\"aaa  bbb\"",
+    "\"Hi There\""
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 7,
+  "accept": [
+    7
+  ],
+  "anchor": false,
+  "collector": "Arrays.stream(split).flatMapToInt(String::chars).mapToObj(c -> (char) c).collect(toSet())",
+  "note": null,
+  "nostream": false,
+  "require": [],
+  "forbid": []
+}

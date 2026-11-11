@@ -1,0 +1,31 @@
+{
+  "id": 47,
+  "title": "Salary statistics in one pass",
+  "statement": "Return min, max, average and count of the salaries in a single pass (a `DoubleSummaryStatistics`).",
+  "returnType": "DoubleSummaryStatistics",
+  "name": "salaryStats",
+  "params": "List<Employee> employees",
+  "refBody": "return employees.stream().mapToDouble(Employee::getSalary).summaryStatistics();",
+  "cases": [
+    "Data.emps1()",
+    "Data.emps2()",
+    "Data.noEmps()"
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 15,
+  "accept": [
+    15
+  ],
+  "anchor": false,
+  "collector": "mapToDouble(getSalary).summaryStatistics()",
+  "note": null,
+  "nostream": false,
+  "require": [
+    {
+      "regex": "summaryStatistics",
+      "message": "Use summaryStatistics()"
+    }
+  ],
+  "forbid": []
+}

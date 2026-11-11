@@ -1,0 +1,32 @@
+{
+  "id": 19,
+  "title": "Partition numbers into primes and non-primes",
+  "statement": "`true` → primes, `false` → everything else (0, 1 and negatives are not prime). Keep the original order inside each list.",
+  "returnType": "Map<Boolean, List<Integer>>",
+  "name": "partitionPrimes",
+  "params": "List<Integer> nums",
+  "refBody": "return nums.stream().collect(Collectors.partitioningBy(\n          n -> n > 1 && IntStream.rangeClosed(2, (int) Math.sqrt(n)).noneMatch(d -> n % d == 0)));",
+  "cases": [
+    "Data.L(1,2,3,4,5,6,7,8,9,10)",
+    "Data.L(11,12,13)",
+    "Data.L(0,1,-3,17,19,21,97,100)",
+    "Data.L()"
+  ],
+  "visible": 2,
+  "ordered": false,
+  "pattern": 6,
+  "accept": [
+    6
+  ],
+  "anchor": false,
+  "collector": "partitioningBy(isPrime) where isPrime uses IntStream.rangeClosed(2, sqrt).noneMatch(...)",
+  "note": null,
+  "nostream": false,
+  "require": [
+    {
+      "regex": "partitioningBy",
+      "message": "Use Collectors.partitioningBy"
+    }
+  ],
+  "forbid": []
+}
