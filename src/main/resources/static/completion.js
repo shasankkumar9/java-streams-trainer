@@ -1,5 +1,5 @@
 /*
- * Code suggestions for the editor (setting "Code suggestions", OFF by default - a real interview gives you no autocomplete).
+ * Code suggestions for the editor (setting "Code suggestions": off (default - a real interview gives you no autocomplete) / on Ctrl+Space only / as you type).
  *
  * HONEST SCOPE: this is a DICTIONARY-BASED HEURISTIC, not type-aware completion. There is no compiler behind it. It
  *   - guesses the receiver from the text before the dot (a known class such as Collectors, a method parameter or local variable
@@ -338,7 +338,7 @@ function install(CM) {
   }
 
   function hintFn(cm) {
-    if (!DICT || !opts.enabled()) return null;
+    if (!DICT || opts.mode() === 'off') return null;
     const cur = cm.getCursor();
     const r = suggestAt(cm.getRange({ line: 0, ch: 0 }, cur), opts.level(), cm.state.jstExplicit);
     if (!r.items.length) return null;
@@ -411,12 +411,13 @@ function install(CM) {
   }
 
   return {
-    /** opts: {enabled():bool, level():int, inBody(pos):bool} */
+    /** opts: {mode():'off'|'manual'|'auto', level():int, inBody(pos):bool} */
     init(cm, o) {
       opts = o;
       load();
       cm.on('inputRead', (c, ch) => {
-        if (opts.enabled() && ch.text.length === 1 && ch.text[0] === '.' && opts.inBody(c.getCursor())) Completion.trigger(c, false);
+        if (opts.mode() !== 'auto' || ch.text.length !== 1 || !/[\w$.]/.test(ch.text[0]) || !opts.inBody(c.getCursor())) return;
+        if (ch.text[0] === '.' || !c.state.completionActive) Completion.trigger(c, false);   // an open popup re-filters itself while typing
       });
       cm.on('cursorActivity', c => {
         if (!snip) return;
@@ -425,7 +426,7 @@ function install(CM) {
       });
     },
     trigger(cm, explicit) {
-      if (!opts || !opts.enabled() || !opts.inBody(cm.getCursor())) return CM.Pass;
+      if (!opts || opts.mode() === 'off' || !opts.inBody(cm.getCursor())) return CM.Pass;
       if (!DICT) { load().then(() => Completion.trigger(cm, explicit)); return undefined; }
       cm.state.jstExplicit = !!explicit;
       cm.showHint({ hint: hintFn, completeSingle: false, alignWithWord: true, closeCharacters: /[\s()\[\]{};:>,]/ });

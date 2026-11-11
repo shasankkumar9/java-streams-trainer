@@ -84,9 +84,8 @@
       <label class="chk"><input id="s_activeLine" type="checkbox"> Highlight current line</label>
       <label class="chk"><input id="s_showTimer" type="checkbox"> Show question timer</label>
       <label class="chk"><input id="s_hidePatterns" type="checkbox"> Hide pattern names until solved (drill mode)</label>
-      <label class="chk col"><span><input id="s_suggestions" type="checkbox"> Code suggestions</span>
-        <small class="muted">Off by default, like a real interview (no autocomplete). When on: type <code>.</code> or press Ctrl+Space for a dictionary-based
-        popup (Stream, Collectors, Comparator, Optional, String, ... and the getters of Employee/Student/Order), filtered by the Java level.
+      <label class="col">Code suggestions <select id="s_suggestions"><option value="off">No suggestions</option><option value="manual">Only when I press Ctrl+Space</option><option value="auto">As I type</option></select>
+        <small class="muted">Off by default, like a real interview (no autocomplete). Otherwise a dictionary-based popup (Stream, Collectors, Comparator, Optional, String, ... and the getters of Employee/Student/Order), filtered by the Java level.
         It is a heuristic, not true type-aware completion, so it can guess wrong.</small></label>
     </div>
     <div class="dlg-foot">
@@ -108,7 +107,7 @@
       <li><b>Playbook:</b> pick the <b>Pattern</b> in the toolbar <i>before</i> coding, aim for 5–8 minutes, ~5 questions a day, and redo the ★ anchor questions cold after a week.</li>
       <li>Questions 39–41 are <i>recognition</i> drills — a loop is the right answer there.</li>
       <li><b>Java: 8 / 17</b> picks the language level your code is compiled at (<code>javac --release</code>), so <code>var</code>, <code>Stream.toList()</code>, <code>List.of</code> … only work on 17. Switching keeps your code; run again yourself. Solved status is tracked per level.</li>
-      <li><b>Code suggestions</b> (Settings, off by default): <code>.</code> or <code>Ctrl+Space</code> opens suggestions; <code>Tab</code> jumps between the blanks of an inserted snippet.</li>
+      <li><b>Code suggestions</b> (Settings, off by default): <code>Ctrl+Space</code> opens suggestions (or they appear as you type, depending on the setting); <code>Tab</code> jumps between the blanks of an inserted snippet.</li>
     </ul>
     <div class="dlg-foot"><div class="spacer"></div><button class="btn primary" value="close">Got it</button></div>
   </form>

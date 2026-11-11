@@ -16,3 +16,4 @@ Thumbs.db
 
 # Maven wrapper: keep the scripts and .mvn/wrapper/maven-wrapper.properties, ignore a downloaded jar
 .mvn/wrapper/maven-wrapper.jar
+graphify-out/cache/

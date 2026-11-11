@@ -5,9 +5,11 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
 // ------------------------------------------------------------------ persistence
-const DEFAULTS = { theme: 'dark', fontSize: 15, tabSize: 4, wrap: false, lineNumbers: true, autoClose: true, activeLine: true, showTimer: true, hidePatterns: true, suggestions: false, javaLevel: null };
+const DEFAULTS = { theme: 'dark', fontSize: 15, tabSize: 4, wrap: false, lineNumbers: true, autoClose: true, activeLine: true, showTimer: true, hidePatterns: true, suggestions: 'off', javaLevel: null };
 let store = (() => {
-  try { const s = JSON.parse(localStorage.getItem('jst.v1')); return { settings: { ...DEFAULTS, ...(s && s.settings) }, progress: (s && s.progress) || {}, last: s && s.last }; }
+  try { const s = JSON.parse(localStorage.getItem('jst.v1')); const st = { ...DEFAULTS, ...(s && s.settings) };
+    if (typeof st.suggestions === 'boolean') st.suggestions = st.suggestions ? 'auto' : 'off';   // old on/off checkbox
+    return { settings: st, progress: (s && s.progress) || {}, last: s && s.last }; }
   catch (e) { return { settings: { ...DEFAULTS }, progress: {}, last: null }; }
 })();
 const save = () => { try { localStorage.setItem('jst.v1', JSON.stringify(store)); } catch (e) { /* private mode etc. */ } };
@@ -76,7 +78,7 @@ async function init() {
   g.onchange = () => { if (cur) { prog(cur.id).guess = g.value; save(); } };
 
   Completion.init(cm, {
-    enabled: () => !!store.settings.suggestions,
+    mode: () => store.settings.suggestions,
     level: () => level().id,
     inBody: pos => pos.line >= hdrLines && footMark && pos.line <= footMark.find().from.line,
   });

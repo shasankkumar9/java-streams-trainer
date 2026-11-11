@@ -1,0 +1,584 @@
+{
+  "mvnw": {
+    "mtime": 1794405854.7128375,
+    "seen": 1794408656.6038976,
+    "ast_hash": "a2a96102e44344e62ceb287667ebf497",
+    "semantic_hash": ""
+  },
+  "pom.xml": {
+    "mtime": 1794405854.713838,
+    "seen": 1794408656.6039038,
+    "ast_hash": "ef587ab0b4d31520c0234f6dfbdace31",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/example/trainer/Main.java": {
+    "mtime": 1794405854.7148387,
+    "seen": 1794408656.603907,
+    "ast_hash": "3a16811c8f2d8c45b92fd6b224e3d4e6",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/example/trainer/Resources.java": {
+    "mtime": 1794405854.7158394,
+    "seen": 1794408656.6039085,
+    "ast_hash": "c7ae69e8112fbe2334bc4f70ae312372",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/example/trainer/judge/ChildRunner.java": {
+    "mtime": 1794405854.7158394,
+    "seen": 1794408656.60391,
+    "ast_hash": "56ddd49a06f5a1625277e8f18e35b583",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/example/trainer/judge/Example.java": {
+    "mtime": 1794405854.7158394,
+    "seen": 1794408656.6039114,
+    "ast_hash": "1427e79eabc2dda6b889318ec2229eb1",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/example/trainer/judge/ExampleService.java": {
+    "mtime": 1794405854.7168386,
+    "seen": 1794408656.6039126,
+    "ast_hash": "477efd0c4d1e6c48e9c46715c75e0163",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/example/trainer/judge/Harness.java": {
+    "mtime": 1794405854.7168386,
+    "seen": 1794408656.603914,
+    "ast_hash": "78c52f3c30f6adfb59f76e8d22167538",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/example/trainer/judge/Java8Hints.java": {
+    "mtime": 1794405854.7168386,
+    "seen": 1794408656.603915,
+    "ast_hash": "d9e2afd36097f07539b7ddd088398174",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/example/trainer/judge/JavaCompilerService.java": {
+    "mtime": 1794405854.71784,
+    "seen": 1794408656.6039164,
+    "ast_hash": "a03afc8879f9a0359dffa7b06971a616",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/example/trainer/judge/JavaLevel.java": {
+    "mtime": 1794405854.71784,
+    "seen": 1794408656.6039176,
+    "ast_hash": "436ef0de6e719d34b011dd69ea7e5c5c",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/example/trainer/judge/JavaLevels.java": {
+    "mtime": 1794405854.7188385,
+    "seen": 1794408656.603919,
+    "ast_hash": "e59d1ca43a3316d975ef42752a5298b0",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/example/trainer/judge/JudgeResult.java": {
+    "mtime": 1794405854.7188385,
+    "seen": 1794408656.6039202,
+    "ast_hash": "07ffcb84b886086e3759666c770691cf",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/example/trainer/judge/JudgeService.java": {
+    "mtime": 1794405854.7188385,
+    "seen": 1794408656.6039217,
+    "ast_hash": "bdb7bbba3574181f35655df7d5a96c00",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/example/trainer/judge/Linter.java": {
+    "mtime": 1794405854.719839,
+    "seen": 1794408656.6039228,
+    "ast_hash": "0d618fc3b29d2ac918637737922bc639",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/example/trainer/judge/Preflight.java": {
+    "mtime": 1794405854.719839,
+    "seen": 1794408656.6039243,
+    "ast_hash": "097b66e3bdee966128aca5322fb267c5",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/example/trainer/judge/ResultParser.java": {
+    "mtime": 1794405854.719839,
+    "seen": 1794408656.6039255,
+    "ast_hash": "7aac2b6d4c6c18c1b9cd1bb7387d3cd5",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/example/trainer/questions/Question.java": {
+    "mtime": 1794405854.7208385,
+    "seen": 1794408656.603927,
+    "ast_hash": "5d3e69dbea8fe19331e3118b710d29f8",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/example/trainer/questions/QuestionRepository.java": {
+    "mtime": 1794405854.7208385,
+    "seen": 1794408656.603928,
+    "ast_hash": "8ba05d9c1d1f59113ae54b7deb4ad20f",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/example/trainer/web/Api.java": {
+    "mtime": 1794405854.7218387,
+    "seen": 1794408656.603929,
+    "ast_hash": "0fe79a4d76df0c6e041f2da689bd7fff",
+    "semantic_hash": ""
+  },
+  "src/main/java/com/example/trainer/web/TrainerServer.java": {
+    "mtime": 1794405854.7218387,
+    "seen": 1794408656.60393,
+    "ast_hash": "3a9f511ad0886de99607c68c91794b6b",
+    "semantic_hash": ""
+  },
+  "src/main/resources/completion/completions.json": {
+    "mtime": 1794405854.7228425,
+    "seen": 1794408656.6039314,
+    "ast_hash": "11b741572fc5cd002abcea5f254fb48c",
+    "semantic_hash": ""
+  },
+  "src/main/resources/judge/Data.java": {
+    "mtime": 1794405854.7228425,
+    "seen": 1794408656.6039329,
+    "ast_hash": "01d9b1fc2dc4159958a2edce5bdab2a2",
+    "semantic_hash": ""
+  },
+  "src/main/resources/judge/Fmt.java": {
+    "mtime": 1794405854.7238393,
+    "seen": 1794408656.6039343,
+    "ast_hash": "af110bea67077b1739acd1274dfb30b5",
+    "semantic_hash": ""
+  },
+  "src/main/resources/judge/Models.java": {
+    "mtime": 1794405854.7238393,
+    "seen": 1794408656.6039352,
+    "ast_hash": "b724a4571bf954a403406ccaa86cb376",
+    "semantic_hash": ""
+  },
+  "src/main/resources/judge/java8-hints.json": {
+    "mtime": 1794405854.7248378,
+    "seen": 1794408656.6039364,
+    "ast_hash": "b4b53011e1aae3144d9c37fbf30fa146",
+    "semantic_hash": ""
+  },
+  "src/main/resources/judge/levels.json": {
+    "mtime": 1794405854.7248378,
+    "seen": 1794408656.603938,
+    "ast_hash": "b92c42f3d181b8bbe764cb63d48fc88d",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/patterns.json": {
+    "mtime": 1794405854.7248378,
+    "seen": 1794408656.6039393,
+    "ast_hash": "039711ff501a3a80c92b55ae1fcea260",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q01.json": {
+    "mtime": 1794405854.7258394,
+    "seen": 1794408656.60394,
+    "ast_hash": "645d35b48b3356a7ee6e9e75002497ff",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q02.json": {
+    "mtime": 1794405854.7258394,
+    "seen": 1794408656.6039414,
+    "ast_hash": "2d104112621a2f871d0762827d0a7a85",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q03.json": {
+    "mtime": 1794405854.7258394,
+    "seen": 1794408656.6039424,
+    "ast_hash": "ff2632cc524614340a36693a81a6faa9",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q04.json": {
+    "mtime": 1794405854.7268405,
+    "seen": 1794408656.6039436,
+    "ast_hash": "c3ce080059674df730bd8520798051a7",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q05.json": {
+    "mtime": 1794405854.7268405,
+    "seen": 1794408656.6039448,
+    "ast_hash": "28670f9925487d8ef780730f6cedeb0a",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q06.json": {
+    "mtime": 1794405854.7268405,
+    "seen": 1794408656.603946,
+    "ast_hash": "79d324cd21340da44b0ec732c72d231c",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q07.json": {
+    "mtime": 1794405854.7278392,
+    "seen": 1794408656.603947,
+    "ast_hash": "ea08b9901993d62d45a30fb43ca4d160",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q08.json": {
+    "mtime": 1794405854.7278392,
+    "seen": 1794408656.6039484,
+    "ast_hash": "ddf70ef136a95f50784ee5e86e6d4af1",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q09.json": {
+    "mtime": 1794405854.728839,
+    "seen": 1794408656.6039493,
+    "ast_hash": "29e71c46686fa69753ea19b37c2d75bc",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q10.json": {
+    "mtime": 1794405854.728839,
+    "seen": 1794408656.6039503,
+    "ast_hash": "fc6d19ec42a94d08d82ceee5e2b8b008",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q11.json": {
+    "mtime": 1794405854.728839,
+    "seen": 1794408656.6039517,
+    "ast_hash": "5d304b96c643faf52a1512e7c02b715d",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q12.json": {
+    "mtime": 1794405854.7298396,
+    "seen": 1794408656.6039526,
+    "ast_hash": "17eee87d8bd2201f995d9355e07c7617",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q13.json": {
+    "mtime": 1794405854.7298396,
+    "seen": 1794408656.6039538,
+    "ast_hash": "a9e3e4c030cf814f5480b0f8d3ed50da",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q14.json": {
+    "mtime": 1794405854.7298396,
+    "seen": 1794408656.603955,
+    "ast_hash": "a3ba35e1937d49093c24f1ffe44b6a00",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q15.json": {
+    "mtime": 1794405854.7308404,
+    "seen": 1794408656.6039562,
+    "ast_hash": "07de506042a9d8a7cab08d1aff93f949",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q16.json": {
+    "mtime": 1794405854.7308404,
+    "seen": 1794408656.6039581,
+    "ast_hash": "06ddbf594ecb7e7c10f1dd9e669a2810",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q17.json": {
+    "mtime": 1794405854.7308404,
+    "seen": 1794408656.603959,
+    "ast_hash": "317c769c148babccc9dd0fa33ffb1f76",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q18.json": {
+    "mtime": 1794405854.7308404,
+    "seen": 1794408656.6039603,
+    "ast_hash": "3ba7f2b1a25db8ffbc308f4e17fb0d40",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q19.json": {
+    "mtime": 1794405854.7318394,
+    "seen": 1794408656.6039612,
+    "ast_hash": "dfb68f4c2096e1bf3b91aa8fdf589b3e",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q20.json": {
+    "mtime": 1794405854.7318394,
+    "seen": 1794408656.6039627,
+    "ast_hash": "a2ff6f301dc0050fa105dbea47df4be5",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q21.json": {
+    "mtime": 1794405854.7318394,
+    "seen": 1794408656.6039639,
+    "ast_hash": "30e4ef14550a9ae7352444375e05c42b",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q22.json": {
+    "mtime": 1794405854.7328393,
+    "seen": 1794408656.603965,
+    "ast_hash": "5b726635477105ed541c23080d175a46",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q23.json": {
+    "mtime": 1794405854.7328393,
+    "seen": 1794408656.6039662,
+    "ast_hash": "2c3bc5e8e7cf1ddd8242e330ded79884",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q24.json": {
+    "mtime": 1794405854.7328393,
+    "seen": 1794408656.6039672,
+    "ast_hash": "247d904a670e796f9a2e719d20eedc85",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q25.json": {
+    "mtime": 1794405854.733839,
+    "seen": 1794408656.6039686,
+    "ast_hash": "976816c3440b14cb88e057241e2c0173",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q26.json": {
+    "mtime": 1794405854.733839,
+    "seen": 1794408656.6039698,
+    "ast_hash": "e7c338b7b0806e537ca8b4fa2537f5fa",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q27.json": {
+    "mtime": 1794405854.733839,
+    "seen": 1794408656.6039708,
+    "ast_hash": "18ee9329ac541ffaec57a046128c86e2",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q28.json": {
+    "mtime": 1794405854.7348387,
+    "seen": 1794408656.603972,
+    "ast_hash": "0489bb57f3c7744706d216e5a9d132ea",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q29.json": {
+    "mtime": 1794405854.7348387,
+    "seen": 1794408656.6039732,
+    "ast_hash": "e2470c380902973ab28a42b800437a99",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q30.json": {
+    "mtime": 1794405854.7348387,
+    "seen": 1794408656.6039743,
+    "ast_hash": "fb74fa37befb872536df79f335ef63b9",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q31.json": {
+    "mtime": 1794405854.7358396,
+    "seen": 1794408656.6039755,
+    "ast_hash": "83f350b69b05ec61214af1aee8c3293d",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q32.json": {
+    "mtime": 1794405854.7358396,
+    "seen": 1794408656.6039767,
+    "ast_hash": "ed4821d09bb51e593d4c52a529e4702b",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q33.json": {
+    "mtime": 1794405854.7358396,
+    "seen": 1794408656.6039777,
+    "ast_hash": "37c46a2f6e384241368d69af02c76406",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q34.json": {
+    "mtime": 1794405854.7368405,
+    "seen": 1794408656.603979,
+    "ast_hash": "7129a4d12dadc7c2655c811f0e768e4c",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q35.json": {
+    "mtime": 1794405854.7368405,
+    "seen": 1794408656.6039803,
+    "ast_hash": "96dfdf15819d567af2e4d06c7652a786",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q36.json": {
+    "mtime": 1794405854.7368405,
+    "seen": 1794408656.6039815,
+    "ast_hash": "98128e8e5f9d2a3f3adf6d9141bf4240",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q37.json": {
+    "mtime": 1794405854.737839,
+    "seen": 1794408656.6039827,
+    "ast_hash": "7d025daea3bbc6254bcab4aff2e60687",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q38.json": {
+    "mtime": 1794405854.737839,
+    "seen": 1794408656.6039839,
+    "ast_hash": "d3ac67f6af555e0febc881a814599095",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q39.json": {
+    "mtime": 1794405854.7388403,
+    "seen": 1794408656.6039848,
+    "ast_hash": "c5715c99cb4b7d8752e32dc988fc113b",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q40.json": {
+    "mtime": 1794405854.7388403,
+    "seen": 1794408656.603986,
+    "ast_hash": "f22b5f06c1f3b9701880669d1fe4e845",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q41.json": {
+    "mtime": 1794405854.7388403,
+    "seen": 1794408656.6039872,
+    "ast_hash": "bf28e493180def2b9dae5a9d17ff89a3",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q42.json": {
+    "mtime": 1794405854.7398396,
+    "seen": 1794408656.6039882,
+    "ast_hash": "43507913006e2916461d675feb0613f4",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q43.json": {
+    "mtime": 1794405854.7398396,
+    "seen": 1794408656.6039896,
+    "ast_hash": "b77c18beb6dff093f238314510d8e055",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q44.json": {
+    "mtime": 1794405854.7398396,
+    "seen": 1794408656.6039908,
+    "ast_hash": "9abe266b5bfa4a8acbf7048d53f30e46",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q45.json": {
+    "mtime": 1794405854.740839,
+    "seen": 1794408656.603992,
+    "ast_hash": "b9a7e3a1ff030ff948e79d52050be219",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q46.json": {
+    "mtime": 1794405854.740839,
+    "seen": 1794408656.6039932,
+    "ast_hash": "009b8b955a4cfe8529c9bf1e4de13f69",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q47.json": {
+    "mtime": 1794405854.740839,
+    "seen": 1794408656.6039941,
+    "ast_hash": "7d664f205b33268cd772cd3b82eff81a",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q48.json": {
+    "mtime": 1794405854.7418394,
+    "seen": 1794408656.6039953,
+    "ast_hash": "c0e289eb3b43ab54eedc5e5f337b4a92",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q49.json": {
+    "mtime": 1794405854.7418394,
+    "seen": 1794408656.6039968,
+    "ast_hash": "ded65276717b5a627d6a7dc17a3a73ba",
+    "semantic_hash": ""
+  },
+  "src/main/resources/questions/q50.json": {
+    "mtime": 1794405854.7418394,
+    "seen": 1794408656.6039977,
+    "ast_hash": "e9016d7d624b7a918149cdc928c635f2",
+    "semantic_hash": ""
+  },
+  "src/main/resources/static/app.js": {
+    "mtime": 1794408359.7901886,
+    "seen": 1794408656.603999,
+    "ast_hash": "dc231c8e243494e50c56202122247855",
+    "semantic_hash": ""
+  },
+  "src/main/resources/static/completion.js": {
+    "mtime": 1794408359.7911873,
+    "seen": 1794408656.604,
+    "ast_hash": "94a098d9af0c2e0f94b332e3112747d0",
+    "semantic_hash": ""
+  },
+  "src/main/resources/static/vendor/active-line.js": {
+    "mtime": 1794405854.74484,
+    "seen": 1794408656.604001,
+    "ast_hash": "ba7e8d9aa8b5597ce9275f4cbc72ed9d",
+    "semantic_hash": ""
+  },
+  "src/main/resources/static/vendor/clike.js": {
+    "mtime": 1794405854.7458422,
+    "seen": 1794408656.6040022,
+    "ast_hash": "3a17195d7337f2192e4284ac54f5c872",
+    "semantic_hash": ""
+  },
+  "src/main/resources/static/vendor/closebrackets.js": {
+    "mtime": 1794405854.7458422,
+    "seen": 1794408656.6040037,
+    "ast_hash": "9052197b810314bee3b7517209760f95",
+    "semantic_hash": ""
+  },
+  "src/main/resources/static/vendor/codemirror.js": {
+    "mtime": 1794405854.748844,
+    "seen": 1794408656.6040046,
+    "ast_hash": "9c06e1ee82373901378646225b1560d0",
+    "semantic_hash": ""
+  },
+  "src/main/resources/static/vendor/matchbrackets.js": {
+    "mtime": 1794405854.749846,
+    "seen": 1794408656.6040056,
+    "ast_hash": "4574d54354079eb73cb3908132ac775c",
+    "semantic_hash": ""
+  },
+  "src/main/resources/static/vendor/runmode.js": {
+    "mtime": 1794405854.7508457,
+    "seen": 1794408656.604007,
+    "ast_hash": "e02555d3d76daa3b7c28d26ff3596fda",
+    "semantic_hash": ""
+  },
+  "src/main/resources/static/vendor/show-hint.js": {
+    "mtime": 1794405854.7518463,
+    "seen": 1794408656.604009,
+    "ast_hash": "9150630e1210c4d57772e9b961905ba1",
+    "semantic_hash": ""
+  },
+  "src/test/java/com/example/trainer/judge/JavaLevelTest.java": {
+    "mtime": 1794405854.752846,
+    "seen": 1794408656.6040103,
+    "ast_hash": "1f5247f8ecb6dffd7e09e727f3ed501f",
+    "semantic_hash": ""
+  },
+  "src/test/java/com/example/trainer/judge/ReferenceSolutionsTest.java": {
+    "mtime": 1794405854.7538443,
+    "seen": 1794408656.6040113,
+    "ast_hash": "d0a9d0c083554fb178f108fc5bf6bd9c",
+    "semantic_hash": ""
+  },
+  "src/test/java/com/example/trainer/judge/TestSupport.java": {
+    "mtime": 1794405854.7538443,
+    "seen": 1794408656.6040123,
+    "ast_hash": "fb583007c35563cad83bb243acc130ba",
+    "semantic_hash": ""
+  },
+  "src/test/java/com/example/trainer/judge/VerdictsTest.java": {
+    "mtime": 1794405854.7538443,
+    "seen": 1794408656.604014,
+    "ast_hash": "727a14097acf66341f13524d3960f68b",
+    "semantic_hash": ""
+  },
+  "src/test/java/com/example/trainer/web/CompletionDictionaryTest.java": {
+    "mtime": 1794405854.754846,
+    "seen": 1794408656.6040149,
+    "ast_hash": "acd5eba6b586e881dba06c04b0b1e8b5",
+    "semantic_hash": ""
+  },
+  "src/test/java/com/example/trainer/web/WebSecurityTest.java": {
+    "mtime": 1794405854.754846,
+    "seen": 1794408656.604016,
+    "ast_hash": "0ba522e03da6c7b9e4f35f9224466042",
+    "semantic_hash": ""
+  },
+  "src/test/js/completion.test.js": {
+    "mtime": 1794405854.7558446,
+    "seen": 1794408656.6040173,
+    "ast_hash": "28857330d84886857c5b26adaf14d1ec",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1794405854.7128375,
+    "seen": 1794408656.6040184,
+    "ast_hash": "fd2f0e4dec9bdff67359d7c12895ebee",
+    "semantic_hash": ""
+  },
+  "docs/ARCHITECTURE.md": {
+    "mtime": 1794408381.0922732,
+    "seen": 1794408656.6040196,
+    "ast_hash": "d9967d9d61e7a683972bba464e172bcd",
+    "semantic_hash": ""
+  },
+  "src/main/resources/static/index.html": {
+    "mtime": 1794408359.7927015,
+    "seen": 1794408656.6040208,
+    "ast_hash": "f52b5a11a9056575f92987633e6a1f62",
+    "semantic_hash": ""
+  }
+}
