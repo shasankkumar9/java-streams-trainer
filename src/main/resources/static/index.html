@@ -21,8 +21,8 @@
     <span id="todayChip" class="chip" title="The playbook suggests ~5 questions a day">Today 0/5</span>
   </div>
   <div class="spacer"></div>
-  <button id="helpBtn" class="btn ghost">Help</button>
-  <button id="settingsBtn" class="btn ghost">⚙ Settings</button>
+  <button id="helpBtn" class="btn ghost"><span class="lbl">Help</span><span class="ico">?</span></button>
+  <button id="settingsBtn" class="btn ghost">⚙<span class="lbl"> Settings</span></button>
 </header>
 
 <div id="app">
@@ -34,9 +34,11 @@
       </div>
     </div>
     <div id="list"></div>
+    <div id="sbSplit" class="vsplit" title="Drag to resize (double-click to reset)"></div>
   </nav>
 
   <section id="problem">
+    <div id="probSplit" class="vsplit" title="Drag to resize (double-click to reset)"></div>
     <div class="p-head">
       <div class="p-title"><span id="qNum"></span><h1 id="qTitle"></h1></div>
       <div class="p-nav"><button id="prevBtn" class="btn ghost" title="Previous">←</button><button id="nextBtn" class="btn ghost" title="Next">→</button></div>
@@ -59,11 +61,13 @@
       </label>
       <span id="levelBadge" class="chip" title="Active language level (the first locked line of the editor)">Java 17</span>
       <span id="timer" class="timer" title="Target: 5–8 minutes per question">⏱ 00:00</span>
-      <div class="spacer"></div>
-      <button id="fmtBtn" class="btn ghost" title="Re-indent your code">Format</button>
-      <button id="resetBtn" class="btn ghost" title="Restore the starter code">Reset</button>
-      <button id="runBtn" class="btn" title="Run sample tests (Ctrl/Cmd + ')">▶ Run</button>
-      <button id="submitBtn" class="btn primary" title="Run all tests incl. hidden (Ctrl/Cmd + Enter)">Submit</button>
+      <span id="saveState" class="chip" title="Drafts autosave to this browser as you type. Ctrl/Cmd + S saves immediately.">Saved</span>
+      <div class="actions">
+        <button id="fmtBtn" class="btn ghost" title="Re-indent your code">Format</button>
+        <button id="resetBtn" class="btn ghost" title="Restore the starter code">Reset</button>
+        <button id="runBtn" class="btn" title="Run sample tests (Ctrl/Cmd + ')">▶ Run</button>
+        <button id="submitBtn" class="btn primary" title="Run all tests incl. hidden (Ctrl/Cmd + Enter)">Submit</button>
+      </div>
     </div>
     <div id="editor"></div>
     <div id="split" title="Drag to resize"></div>
@@ -83,10 +87,9 @@
       <label class="chk"><input id="s_autoClose" type="checkbox"> Auto-close brackets &amp; quotes</label>
       <label class="chk"><input id="s_activeLine" type="checkbox"> Highlight current line</label>
       <label class="chk"><input id="s_showTimer" type="checkbox"> Show question timer</label>
-      <label class="chk"><input id="s_hidePatterns" type="checkbox"> Hide pattern names until solved (drill mode)</label>
-      <label class="col">Code suggestions <select id="s_suggestions"><option value="off">No suggestions</option><option value="manual">Only when I press Ctrl+Space</option><option value="auto">As I type</option></select>
-        <small class="muted">Off by default, like a real interview (no autocomplete). Otherwise a dictionary-based popup (Stream, Collectors, Comparator, Optional, String, ... and the getters of Employee/Student/Order), filtered by the Java level.
-        It is a heuristic, not true type-aware completion, so it can guess wrong.</small></label>
+      <label class="chk"><input id="s_hidePatterns" type="checkbox"> Hide pattern names until solved <i class="info" tabindex="0" title="Drill mode: the pattern name and answer key stay hidden until you solve the question, so you have to recognise the pattern yourself.">ⓘ</i></label>
+      <label>Code suggestions <i class="info" tabindex="0" title="Off by default, like a real interview. Otherwise a dictionary-based popup (Stream, Collectors, Comparator, Optional, String and the getters of Employee/Student/Order), filtered by Java level. It is a heuristic, not type-aware, so it can guess wrong.">ⓘ</i> <select id="s_suggestions"><option value="off">Off</option><option value="manual">Ctrl+Space</option><option value="auto">As I type</option></select></label>
+      <label class="chk"><input id="s_fillParams" type="checkbox"> Fill in example parameters <i class="info" tabindex="0" title="On: picking toMap inserts toMap(Employee::getId, Function.identity()) with the blanks selected (Tab jumps between them). Off: inserts just toMap().">ⓘ</i></label>
     </div>
     <div class="dlg-foot">
       <button id="resetProgress" type="button" class="btn danger">Reset all progress</button>

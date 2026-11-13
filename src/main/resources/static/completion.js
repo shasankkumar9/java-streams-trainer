@@ -251,6 +251,49 @@ function arraysStream(args, off, S) {
   return { n: 'Stream', a: [{ n: base, a: [] }] };
 }
 
+// ---------------------------------------------------------------------------------------------- user-defined classes
+const MODS = /\b(?:public|private|protected|static|final|abstract|synchronized|default|native)\b\s*/g;
+const TYPECH = String.raw`[\w.<>\[\], ?]+?`;
+
+/** Types declared in the editor text (class/record/interface/enum) become dictionary entries, so `p.` completes their fields and methods. */
+function syncUserTypes(text) {
+  for (const [n, t] of Object.entries(DICT.types)) if (t.user) { delete DICT.types[n]; DICT.statics.delete(n); }
+  const decl = /\b(class|record|interface|enum)\s+([A-Z][\w$]*)\s*(?:<[^>{]*>)?\s*(\([^)]*\))?[^{;]*\{/g;
+  let m;
+  while ((m = decl.exec(text))) {
+    const open = m.index + m[0].length - 1;
+    let depth = 0, body = '';
+    for (let i = open + 1; i < text.length; i++) {   // keep only the class's own level: nested blocks (method bodies, lambdas) are blanked
+      const c = text[i];
+      if (c === '}' && depth === 0) break;
+      if (c === '{') { body += depth === 0 ? '{' : ' '; depth++; }
+      else if (c === '}') { depth--; body += ' '; }
+      else body += depth > 0 && c !== '\n' ? ' ' : c;
+    }
+    const members = [];
+    const add = (name, type, args, isStatic, kind) => members.push({ name, static: isStatic, returns: type, since: 8,
+      sig: kind === 'field' ? `${name}: ${type}` : `${name}(${args}) → ${type}`, desc: kind === 'field' ? 'field of ' + m[2] : kind === 'record' ? 'record component' : 'method of ' + m[2] });
+    for (const comp of (m[3] || '').slice(1, -1).split(',').map(s => s.trim()).filter(Boolean)) {   // record Point(int x, int y) -> x(), y()
+      const p = comp.split(/\s+/); if (p.length >= 2) add(p[p.length - 1], p.slice(0, -1).join(' '), '', false, 'record');
+    }
+    let k;
+    const meth = new RegExp(`(${TYPECH})\\s+([a-zA-Z_$][\\w$]*)\\s*\\(([^()]*)\\)\\s*(?:throws\\s+[\\w.,\\s]+)?[{;]`, 'g');
+    while ((k = meth.exec(body))) {
+      const isStatic = /\bstatic\b/.test(k[1]), type = k[1].replace(MODS, '').trim();
+      if (type && !/^(?:new|return|else)$/.test(type)) add(k[2], type, k[3].trim(), isStatic, 'method');
+    }
+    const fld = new RegExp(`(${TYPECH})\\s+([a-zA-Z_$][\\w$]*)\\s*(?:=[^;]*)?;`, 'g');
+    while ((k = fld.exec(body))) {
+      const isStatic = /\bstatic\b/.test(k[1]), type = k[1].replace(MODS, '').trim();
+      if (type && !/^(?:return|new|else)$/.test(type)) add(k[2], type, '', isStatic, 'field');
+    }
+    DICT.types[m[2]] = { name: m[2], extends: [], members, user: true };
+    DICT.statics.delete(m[2]);
+    if (members.some(x => x.static)) DICT.statics.add(m[2]);
+    decl.lastIndex = Math.max(decl.lastIndex, open + 1);
+  }
+}
+
 // ---------------------------------------------------------------------------------------------- suggestions (pure core)
 const KEYWORDS = ['return', 'new', 'null', 'true', 'false', 'for', 'if', 'else'];
 
@@ -278,7 +321,10 @@ function plainItems(S, level, models) {
   for (const d of S.decls) if (!names.has(d.name)) names.set(d.name, { text: d.name, label: d.name, sig: d.type || 'var', desc: 'local variable / parameter', plain: true });
   for (const l of S.lambdas) for (const n of l.names) if (!names.has(n)) names.set(n, { text: n, label: n, sig: 'lambda parameter', desc: 'lambda parameter', plain: true });
   const items = [...names.values()];
-  for (const n of [...DICT.statics].filter(x => !x.includes('.'))) items.push({ text: n, label: n, sig: 'class', desc: 'static members: ' + n + '.…', plain: true });
+  for (const [n, t] of Object.entries(DICT.types)) {   // every known class/interface, plus the ones declared in the editor
+    if (n.includes('.') || t.model) continue;
+    items.push({ text: n, label: n, sig: t.user ? 'class (yours)' : 'class', desc: DICT.statics.has(n) ? 'static members: ' + n + '.…' : 'type', plain: true });
+  }
   for (const n of models) items.push({ text: n, label: n, sig: 'class', desc: 'given model class', plain: true });
   for (const k of KEYWORDS) items.push({ text: k, label: k, sig: 'keyword', desc: '', plain: true });
   return items;
@@ -295,6 +341,7 @@ function suggestAt(before, level, explicit) {
   while (s > 0 && /[\w$]/.test(before[s - 1])) s--;
   const prefix = before.slice(s);
   const text = mask(before.slice(0, s));
+  syncUserTypes(text);
   const S = scopeOf(text);
   const models = DICT.models.filter(m => new RegExp('\\b' + m + '\\b').test(before));
   const t = skipWsBack(text, text.length - 1);
@@ -342,6 +389,11 @@ function install(CM) {
     const cur = cm.getCursor();
     const r = suggestAt(cm.getRange({ line: 0, ch: 0 }, cur), opts.level(), cm.state.jstExplicit);
     if (!r.items.length) return null;
+    if (!opts.fill()) {   // no parameter filling: drop the snippet and collapse same-named snippet variants (toMap x3) into one plain entry
+      const seen = new Set();
+      r.items = r.items.filter(it => { if (!it.snippet) return true; if (seen.has(it.text)) return false; seen.add(it.text); return true; });
+      r.items.forEach(it => { if (it.snippet) { it.snippet = null; it.label = it.text; } });
+    }
     const from = { line: cur.line, ch: cur.ch - r.prefix.length };
     r.items.forEach(it => { it.render = renderItem; it.hint = pick; it.displayText = it.label; });
     return { list: r.items, from, to: cur };

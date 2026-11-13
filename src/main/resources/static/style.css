@@ -29,7 +29,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #barFill { height: 100%; width: 0; background: var(--ok); transition: width .4s; }
 .chip { font-size: 12px; padding: 1px 8px; border-radius: 99px; background: var(--accent-bg); color: var(--accent); }
 .chip.done { background: var(--ok-bg); color: var(--ok); }
-.icon-btn { display: none; background: none; border: 1px solid var(--border); border-radius: 6px; padding: 2px 9px; font-size: 16px; }
+.icon-btn { display: inline-block; background: none; border: 1px solid var(--border); border-radius: 6px; padding: 2px 9px; font-size: 16px; }
 
 .btn { background: var(--panel2); border: 1px solid var(--border); border-radius: 7px; padding: 5px 13px; transition: .12s; white-space: nowrap; }
 .btn:hover:not(:disabled) { border-color: var(--accent); }
@@ -40,7 +40,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .btn.danger { color: var(--bad); border-color: var(--bad); background: transparent; }
 
 /* layout */
-#app { flex: 1; min-height: 0; display: grid; grid-template-columns: 236px minmax(300px, .8fr) minmax(470px, 1.3fr); }
+#app { flex: 1; min-height: 0; display: grid; grid-template-columns: var(--sbw, 260px) var(--pw, minmax(320px, .8fr)) minmax(0, 1.3fr); }
 #sidebar, #problem, #work { min-height: 0; min-width: 0; display: flex; flex-direction: column; border-right: 1px solid var(--border); }
 #work { border-right: 0; }
 
@@ -92,11 +92,21 @@ pre.hl.cm-s-eclipse { background: #fff; }
 
 /* work pane */
 #work { background: var(--editor-bg); }
-.toolbar { display: flex; align-items: center; gap: 6px; padding: 7px 10px; background: var(--panel); border-bottom: 1px solid var(--border); flex: none; }
+.toolbar { display: flex; flex-wrap: wrap; row-gap: 6px; align-items: center; gap: 6px; padding: 7px 10px; background: var(--panel); border-bottom: 1px solid var(--border); flex: none; }
 .toolbar .btn { padding: 5px 10px; }
+.p-nav { display: flex; gap: 6px; flex: none; }
+.p-nav .btn { width: 34px; height: 30px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.vsplit { position: absolute; top: 0; bottom: 0; right: 0; width: 6px; cursor: col-resize; z-index: 6; touch-action: none; }
+.vsplit:hover, .vsplit.on { background: var(--accent); opacity: .45; }
+body.resizing { user-select: none; cursor: col-resize; }
+#sidebar, #problem { position: relative; }
+@media (min-width: 1401px) { #app.sb-collapsed { grid-template-columns: 0 var(--pw, minmax(320px, .8fr)) minmax(0, 1.3fr); } #app.sb-collapsed #sidebar { visibility: hidden; border-right: 0; } }
+.actions { display: flex; gap: 6px; margin-left: auto; }
 .guess { color: var(--muted); font-size: 13px; display: flex; align-items: center; gap: 6px; }
-.guess { min-width: 0; flex: 0 1 auto; }
-.guess select { width: 100%; max-width: 200px; min-width: 0; text-overflow: ellipsis; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 3px 6px; }
+.guess { flex: none; }
+#levelBadge { display: none; }   /* the Java dropdown already shows the level */
+#level { min-width: 90px; }
+.guess select { max-width: 200px; min-width: 120px; text-overflow: ellipsis; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 3px 6px; }
 .timer { font-family: var(--mono); font-size: 13px; padding: 2px 8px; border-radius: 6px; background: var(--ok-bg); color: var(--ok); }
 .timer.amber { background: var(--warn-bg); color: var(--warn); }
 .timer.red { background: var(--bad-bg); color: var(--bad); }
@@ -154,13 +164,41 @@ dialog select { background: var(--bg); color: var(--text); border: 1px solid var
 .helpl { padding-left: 18px; margin: 0; } .helpl li { margin-bottom: 8px; }
 
 /* narrow screens */
-@media (max-width: 1100px) {
-  #app { grid-template-columns: 1fr; grid-template-rows: minmax(0, 42%) minmax(0, 58%); overflow: auto; }
-  #sidebar { position: fixed; z-index: 20; top: 0; bottom: 0; left: 0; width: 290px; transform: translateX(-102%); transition: transform .2s; background: var(--panel); box-shadow: 8px 0 30px rgba(0,0,0,.4); }
+.chip, .timer, .brand { white-space: nowrap; }
+.ico { display: none; }
+/* medium screens: the question list becomes a slide-in drawer so the problem and the editor get the room */
+@media (max-width: 1400px) {
+  #app { grid-template-columns: var(--pw, minmax(300px, .8fr)) minmax(0, 1.3fr); }
+  #sbSplit { display: none; }
+  #sidebar { position: fixed; z-index: 20; top: 0; bottom: 0; left: 0; width: 300px; max-width: 85vw; transform: translateX(-102%); transition: transform .2s; background: var(--panel); box-shadow: 8px 0 30px rgba(0,0,0,.4); }
   #sidebar.open { transform: none; }
   .icon-btn { display: inline-block; }
-  #problem { border-right: 0; border-bottom: 1px solid var(--border); }
+  .toolbar { flex-wrap: wrap; row-gap: 6px; }
+  #levelBadge { display: none; }
+  #guess { max-width: 140px; }
+}
+/* narrow screens: problem above editor */
+@media (max-width: 1000px) {
+  html, body { overflow-x: hidden; }
+  #app { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(240px, 40vh) minmax(520px, calc(100vh - 56px)); overflow-y: auto; overflow-x: hidden; }
+  #app > * { min-width: 0; }
+  #probSplit { display: none; }
+  #problem { border-right: 0; border-bottom: 1px solid var(--border); overflow: auto; }
+  #pbody pre { overflow-x: auto; }
+  #results { height: 220px; }
   .progress .bar { display: none; }
+}
+@media (max-width: 720px) {
+  .toolbar { flex-wrap: wrap; row-gap: 6px; }
+  .actions { width: 100%; margin-left: 0; }
+  #levelBadge, #todayChip { display: none; }
+  .guess select { max-width: 150px; }
+  header .brand { font-size: 13px; }
+  #progText { white-space: nowrap; font-size: 12px; }
+  header .btn { padding: 4px 9px; }
+  header .lbl { display: none; }
+  header #helpBtn .ico { display: inline; }
+  dialog { max-width: 94vw; }
 }
 
 /* language level + suggestions (added controls only) */
@@ -169,6 +207,8 @@ dialog select { background: var(--bg); color: var(--text); border: 1px solid var
 .qi .both { font-size: 10px; color: var(--ok); border: 1px solid var(--ok); border-radius: 99px; padding: 0 5px; white-space: nowrap; }
 .err-hint { margin: -2px 0 8px; padding: 4px 10px; border-left: 3px solid var(--warn); background: var(--warn-bg); border-radius: 0 6px 6px 0; font-size: 12.5px; }
 dialog label.chk.col, dialog label.col { flex-direction: column; align-items: flex-start; gap: 3px; }
+dialog .info { font-style: normal; font-size: 13px; color: var(--muted); cursor: help; margin-left: 4px; }
+dialog .info:hover, dialog .info:focus { color: var(--text); outline: none; }
 dialog .muted { color: var(--muted); font-weight: 400; line-height: 1.4; }
 
 /* suggestion popup (CodeMirror show-hint), themed with the page variables */
@@ -181,3 +221,4 @@ li.CodeMirror-hint-active { background: var(--accent-bg); color: var(--text); }
 .jst-hint .jst-desc { font-size: 11.5px; color: var(--muted); white-space: normal; }
 .jst-hint.jst-guess .jst-name { color: var(--text); }
 .jst-stop { background: var(--accent-bg); outline: 1px dashed var(--accent); }
+.chip.amber { background: var(--warn-bg); color: var(--warn); }

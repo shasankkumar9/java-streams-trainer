@@ -71,5 +71,17 @@ t('no suggestions inside string', H.emp, '        String s2 = "abc.', { exact: [
 t('unknown receiver falls back, getters first', H.emp, '        return something().', { first: 'get', has: ['getName', 'filter', 'stream'] });
 t('comment ignored', H.emp, '        // employees.stream().\n        return emp', { explicit: true, has: ['employees'] });
 
+t('BinaryOperator.', H.emp, '        BinaryOperator.', { has: ['minBy', 'maxBy'] });
+t('Collections.', H.emp, '        Collections.', { has: ['sort', 'reverse', 'max'] });
+t('class names by prefix', H.emp, '        Bin', { has: ['BinaryOperator'] });
+const U = ['        record Point(int x, int y) {}',
+  '        class Box { private String label; static Box of() { return null; } int size() { int k = 1; return k; } }',
+  '        Box b = null;', '        Point p = null;', ''].join('\n');
+t('user class methods + fields', H.emp, U + '        b.', { has: ['label', 'size'], not: ['of'] });
+t('user class static method', H.emp, U + '        Box.', { has: ['of'] });
+t('user record accessors', H.emp, U + '        p.', { has: ['x', 'y'] });
+t('user class by prefix', H.emp, U + '        Bo', { has: ['Box'] });
+t('user class locals not leaked as members', H.emp, U + '        b.', { not: ['k'] });
+
 console.log(fails ? `\n${fails} FAILED` : '\nALL OK');
 process.exit(fails ? 1 : 0);

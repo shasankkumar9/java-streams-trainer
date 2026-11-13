@@ -5,7 +5,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
 // ------------------------------------------------------------------ persistence
-const DEFAULTS = { theme: 'dark', fontSize: 15, tabSize: 4, wrap: false, lineNumbers: true, autoClose: true, activeLine: true, showTimer: true, hidePatterns: true, suggestions: 'off', javaLevel: null };
+const DEFAULTS = { theme: 'dark', fontSize: 15, tabSize: 4, wrap: false, lineNumbers: true, autoClose: true, activeLine: true, showTimer: true, hidePatterns: true, sbw: null, pw: null, sbHidden: false, suggestions: 'off', fillParams: true, javaLevel: null };
 let store = (() => {
   try { const s = JSON.parse(localStorage.getItem('jst.v1')); const st = { ...DEFAULTS, ...(s && s.settings) };
     if (typeof st.suggestions === 'boolean') st.suggestions = st.suggestions ? 'auto' : 'off';   // old on/off checkbox
@@ -66,11 +66,15 @@ async function init() {
       'Ctrl-Space': c => Completion.trigger(c, true),
       Esc: c => { Completion.reset(c); return CodeMirror.Pass; },
       'Shift-Tab': c => c.indentSelection('subtract'),
+      'Ctrl-S': saveDraft, 'Cmd-S': saveDraft,
+      'Ctrl-/': toggleComment, 'Cmd-/': toggleComment,
       "Ctrl-'": () => runCode('run'), "Cmd-'": () => runCode('run'),
       'Ctrl-Enter': () => runCode('submit'), 'Cmd-Enter': () => runCode('submit'),
     },
   });
-  cm.on('change', () => { clearErrLines(); clearTimeout(saveT); saveT = setTimeout(saveDraft, 350); });
+  cm.on('change', () => { clearErrLines(); setSaveState(false); clearTimeout(saveT); saveT = setTimeout(saveDraft, 350); });
+  window.addEventListener('beforeunload', () => saveDraft());
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveDraft(); });
 
   // guess select
   const g = $('#guess');
@@ -79,6 +83,7 @@ async function init() {
 
   Completion.init(cm, {
     mode: () => store.settings.suggestions,
+    fill: () => store.settings.fillParams,
     level: () => level().id,
     inBody: pos => pos.line >= hdrLines && footMark && pos.line <= footMark.find().from.line,
   });
@@ -98,7 +103,8 @@ function bindUI() {
   $('#resetBtn').onclick = () => { if (confirm('Restore the starter code for this question? Your current code will be lost.')) { delete prog(cur.id).draft; save(); loadEditor(cur); } };
   $('#prevBtn').onclick = () => step(-1);
   $('#nextBtn').onclick = () => step(1);
-  $('#menuBtn').onclick = () => $('#sidebar').classList.toggle('open');
+  $('#menuBtn').onclick = toggleSidebar;
+  initResize();
   $('#search').oninput = renderSidebar;
   $('#filters').onclick = e => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.f; document.querySelectorAll('#filters button').forEach(x => x.classList.toggle('on', x === b)); renderSidebar(); };
   $('#ptabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; ptab = b.dataset.t; renderProblem(); };
@@ -124,6 +130,31 @@ function bindUI() {
   sp.addEventListener('pointerup', () => { drag = false; });
   document.addEventListener('visibilitychange', () => { /* timer ticks only while visible */ });
   window.addEventListener('keydown', e => { if (e.key === 'Escape') $('#sidebar').classList.remove('open'); });
+}
+
+// ------------------------------------------------------------------ panel resize + sidebar toggle
+const narrow = () => matchMedia('(max-width: 1400px)').matches;
+function toggleSidebar() {
+  if (narrow()) { $('#sidebar').classList.toggle('open'); return; }   // overlay drawer on small screens
+  store.settings.sbHidden = !store.settings.sbHidden; save(); applySidebar();
+}
+function applySidebar() { $('#app').classList.toggle('sb-collapsed', !!store.settings.sbHidden); cm && cm.refresh(); }
+function initResize() {
+  const S = store.settings, root = document.documentElement.style;
+  const setVar = (k, v) => v ? root.setProperty('--' + k, v + 'px') : root.removeProperty('--' + k);
+  setVar('sbw', S.sbw); setVar('pw', S.pw); applySidebar();
+  const drag = (handle, key, calc) => {
+    handle.onpointerdown = e => { handle.setPointerCapture(e.pointerId); handle.classList.add('on'); document.body.classList.add('resizing'); };
+    handle.onpointermove = e => { if (!handle.hasPointerCapture(e.pointerId)) return; S[key] = Math.round(calc(e.clientX)); setVar(key, S[key]); cm && cm.refresh(); };
+    handle.onpointerup = () => { handle.classList.remove('on'); document.body.classList.remove('resizing'); save(); cm && cm.refresh(); };
+    handle.ondblclick = () => { S[key] = null; setVar(key, null); save(); cm && cm.refresh(); };
+  };
+  const app = $('#app');
+  drag($('#sbSplit'), 'sbw', x => Math.max(180, Math.min(520, x - app.getBoundingClientRect().left)));
+  drag($('#probSplit'), 'pw', x => {
+    const left = $('#problem').getBoundingClientRect().left;
+    return Math.max(280, Math.min(app.getBoundingClientRect().width - 380, x - left));
+  });
 }
 
 // ------------------------------------------------------------------ language level
@@ -322,14 +353,43 @@ function loadEditor(q) {
 }
 
 function getBody() { return cm.getRange({ line: hdrLines, ch: 0 }, footMark.find().from); }
-function saveDraft() { if (!cur) return; const p = prog(cur.id); p.draft = getBody(); p.elapsed = timerSec; save(); }
+function saveDraft() {
+  if (!cur) return;
+  clearTimeout(saveT);
+  const p = prog(cur.id); p.draft = getBody(); p.elapsed = timerSec; save();
+  setSaveState(true);
+}
+function setSaveState(saved) {
+  const el = $('#saveState'); if (!el) return;
+  el.textContent = saved ? '✓ Saved ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : 'Unsaved…';
+  el.classList.toggle('amber', !saved);
+}
 
 function formatBody() {
   const f = footMark.find().from;
   cm.operation(() => { for (let i = hdrLines; i <= f.line; i++) cm.indentLine(i, 'smart'); });
 }
 
-function clearErrLines() { cm.eachLine(l => cm.removeLineClass(l, 'background', 'err-line')); }
+// Toggle `//` on every selected line (or the cursor line). Blank lines are ignored; if all non-blank lines are commented, uncomment.
+function toggleComment(c) {
+  const lines = new Set();
+  c.listSelections().forEach(s => {
+    let to = s.to().line;
+    if (to > s.from().line && s.to().ch === 0) to--;   // selection ending at column 0 doesn't include that line
+    for (let i = s.from().line; i <= to; i++) lines.add(i);
+  });
+  const nb = [...lines].filter(i => c.getLine(i).trim());
+  if (!nb.length) return;
+  const un = nb.every(i => /^\s*\/\//.test(c.getLine(i)));
+  const indent = Math.min(...nb.map(i => c.getLine(i).search(/\S/)));
+  c.operation(() => nb.forEach(i => {
+    const t = c.getLine(i);
+    if (un) { const m = /^(\s*)\/\/ ?/.exec(t); c.replaceRange(m[1], { line: i, ch: 0 }, { line: i, ch: m[0].length }); }
+    else c.replaceRange('// ', { line: i, ch: indent });
+  }));
+}
+
+function clearErrLines() { cm.eachLine(l => { cm.removeLineClass(l, 'background', 'err-line'); }); }  // no return value: a truthy return stops eachLine after line 1
 function markErr(line1) { if (line1 >= 1 && line1 <= cm.lineCount()) cm.addLineClass(line1 - 1, 'background', 'err-line'); }
 function gotoLine(line1) { cm.focus(); cm.setCursor({ line: line1 - 1, ch: 0 }); cm.scrollIntoView({ line: line1 - 1, ch: 0 }, 80); }
 

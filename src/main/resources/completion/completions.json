@@ -434,6 +434,80 @@
       { "name": "getCount", "sig": "getCount() → long", "desc": "Number of values", "returns": "long" }
     ]},
 
+    "BinaryOperator": { "extends": [], "members": [
+      { "name": "apply", "sig": "apply(T, T) → T", "desc": "Combine two values of the same type", "returns": "?" },
+      { "name": "andThen", "sig": "andThen(Function) → BiFunction", "desc": "Then apply a function to the result", "returns": "BiFunction" },
+      { "name": "minBy", "static": true, "sig": "BinaryOperator.minBy(Comparator) → BinaryOperator", "desc": "Keeps the smaller of two (merge function for toMap/reduce)", "returns": "BinaryOperator", "snippet": "minBy(${1:Comparator.comparingDouble(Employee::getSalary)})" },
+      { "name": "maxBy", "static": true, "sig": "BinaryOperator.maxBy(Comparator) → BinaryOperator", "desc": "Keeps the larger of two (merge function for toMap/reduce)", "returns": "BinaryOperator", "snippet": "maxBy(${1:Comparator.comparingDouble(Employee::getSalary)})" }
+    ]},
+    "UnaryOperator": { "extends": [], "members": [
+      { "name": "apply", "sig": "apply(T) → T", "desc": "Transform a value into the same type", "returns": "?" },
+      { "name": "andThen", "sig": "andThen(Function) → Function", "desc": "Then apply another function", "returns": "Function" },
+      { "name": "identity", "static": true, "sig": "UnaryOperator.identity()", "desc": "x -> x", "returns": "UnaryOperator" }
+    ]},
+    "BiFunction": { "extends": [], "members": [
+      { "name": "apply", "sig": "apply(T, U) → R", "desc": "Apply the function to two arguments", "returns": "?" },
+      { "name": "andThen", "sig": "andThen(Function) → BiFunction", "desc": "Then apply a function to the result", "returns": "BiFunction" }
+    ]},
+    "Predicate": { "extends": [], "members": [
+      { "name": "test", "sig": "test(T) → boolean", "desc": "Evaluate the predicate", "returns": "boolean" },
+      { "name": "and", "sig": "and(Predicate) → Predicate", "desc": "Logical AND", "returns": "Predicate" },
+      { "name": "or", "sig": "or(Predicate) → Predicate", "desc": "Logical OR", "returns": "Predicate" },
+      { "name": "negate", "sig": "negate() → Predicate", "desc": "Logical NOT", "returns": "Predicate" },
+      { "name": "not", "static": true, "sig": "Predicate.not(Predicate) → Predicate", "desc": "Negate a predicate (e.g. Predicate.not(String::isEmpty))", "returns": "Predicate" },
+      { "name": "isEqual", "static": true, "sig": "Predicate.isEqual(obj) → Predicate", "desc": "Matches elements equal to obj", "returns": "Predicate" }
+    ]},
+    "Supplier": { "extends": [], "members": [
+      { "name": "get", "sig": "get() → T", "desc": "Produce a value", "returns": "?" }
+    ]},
+    "Consumer": { "extends": [], "members": [
+      { "name": "accept", "sig": "accept(T)", "desc": "Consume a value", "returns": "?" },
+      { "name": "andThen", "sig": "andThen(Consumer) → Consumer", "desc": "Then run another consumer", "returns": "Consumer" }
+    ]},
+    "Collections": { "extends": [], "members": [
+      { "name": "sort", "static": true, "sig": "Collections.sort(list[, comparator])", "desc": "Sort a list in place", "returns": "?" },
+      { "name": "reverse", "static": true, "sig": "Collections.reverse(list)", "desc": "Reverse a list in place", "returns": "?" },
+      { "name": "shuffle", "static": true, "sig": "Collections.shuffle(list)", "desc": "Randomly permute a list", "returns": "?" },
+      { "name": "max", "static": true, "sig": "Collections.max(collection[, comparator]) → T", "desc": "Largest element", "returns": "?" },
+      { "name": "min", "static": true, "sig": "Collections.min(collection[, comparator]) → T", "desc": "Smallest element", "returns": "?" },
+      { "name": "frequency", "static": true, "sig": "Collections.frequency(collection, o) → int", "desc": "Count occurrences of o", "returns": "int" },
+      { "name": "swap", "static": true, "sig": "Collections.swap(list, i, j)", "desc": "Swap two elements", "returns": "?" },
+      { "name": "emptyList", "static": true, "sig": "Collections.emptyList() → List<T>", "desc": "Immutable empty list", "returns": "List<?>" },
+      { "name": "emptyMap", "static": true, "sig": "Collections.emptyMap() → Map<K,V>", "desc": "Immutable empty map", "returns": "Map<?,?>" },
+      { "name": "emptySet", "static": true, "sig": "Collections.emptySet() → Set<T>", "desc": "Immutable empty set", "returns": "Set<?>" },
+      { "name": "singletonList", "static": true, "sig": "Collections.singletonList(o) → List<T>", "desc": "Immutable one-element list", "returns": "List<?>" },
+      { "name": "unmodifiableList", "static": true, "sig": "Collections.unmodifiableList(list) → List<T>", "desc": "Read-only view", "returns": "List<?>" },
+      { "name": "unmodifiableMap", "static": true, "sig": "Collections.unmodifiableMap(map) → Map<K,V>", "desc": "Read-only view", "returns": "Map<?,?>" },
+      { "name": "unmodifiableSet", "static": true, "sig": "Collections.unmodifiableSet(set) → Set<T>", "desc": "Read-only view", "returns": "Set<?>" },
+      { "name": "reverseOrder", "static": true, "sig": "Collections.reverseOrder([comparator]) → Comparator", "desc": "Comparator for reverse natural order", "returns": "Comparator" }
+    ]},
+    "Objects": { "extends": [], "members": [
+      { "name": "equals", "static": true, "sig": "Objects.equals(a, b) → boolean", "desc": "Null-safe equality", "returns": "boolean" },
+      { "name": "hash", "static": true, "sig": "Objects.hash(values...) → int", "desc": "Hash of several values", "returns": "int" },
+      { "name": "hashCode", "static": true, "sig": "Objects.hashCode(o) → int", "desc": "Null-safe hashCode (0 for null)", "returns": "int" },
+      { "name": "isNull", "static": true, "sig": "Objects.isNull(o) → boolean", "desc": "o == null", "returns": "boolean" },
+      { "name": "nonNull", "static": true, "sig": "Objects.nonNull(o) → boolean", "desc": "o != null (handy in filter(Objects::nonNull))", "returns": "boolean" },
+      { "name": "requireNonNull", "static": true, "sig": "Objects.requireNonNull(o) → T", "desc": "Throws NullPointerException if null", "returns": "?" },
+      { "name": "toString", "static": true, "sig": "Objects.toString(o) → String", "desc": "String.valueOf(o)", "returns": "String" },
+      { "name": "requireNonNullElse", "static": true, "since": 9, "sig": "Objects.requireNonNullElse(o, default) → T", "desc": "o, or default when o is null", "returns": "?" }
+    ]},
+    "StringBuilder": { "extends": [], "members": [
+      { "name": "append", "sig": "append(x) → StringBuilder", "desc": "Append text or a value", "returns": "StringBuilder" },
+      { "name": "insert", "sig": "insert(offset, x) → StringBuilder", "desc": "Insert at an index", "returns": "StringBuilder" },
+      { "name": "reverse", "sig": "reverse() → StringBuilder", "desc": "Reverse the characters", "returns": "StringBuilder" },
+      { "name": "deleteCharAt", "sig": "deleteCharAt(index) → StringBuilder", "desc": "Remove one character", "returns": "StringBuilder" },
+      { "name": "setLength", "sig": "setLength(n)", "desc": "Truncate or pad to n characters", "returns": "?" },
+      { "name": "length", "sig": "length() → int", "desc": "Number of characters", "returns": "int" },
+      { "name": "charAt", "sig": "charAt(index) → char", "desc": "Character at an index", "returns": "char" },
+      { "name": "toString", "sig": "toString() → String", "desc": "The built string", "returns": "String" }
+    ]},
+    "Boolean": { "extends": [], "members": [
+      { "name": "parseBoolean", "static": true, "sig": "Boolean.parseBoolean(s) → boolean", "desc": "\"true\" (ignoring case) → true", "returns": "boolean" },
+      { "name": "valueOf", "static": true, "sig": "Boolean.valueOf(b|s) → Boolean", "desc": "Boxed boolean", "returns": "Boolean" },
+      { "name": "logicalAnd", "static": true, "sig": "Boolean.logicalAnd(a, b) → boolean", "desc": "a && b (usable as a reduce function)", "returns": "boolean" },
+      { "name": "logicalOr", "static": true, "sig": "Boolean.logicalOr(a, b) → boolean", "desc": "a || b", "returns": "boolean" }
+    ]},
+
     "Employee": { "model": true, "extends": [], "members": [
       { "name": "getId", "sig": "getId() → int", "desc": "Employee id", "returns": "int" },
       { "name": "getName", "sig": "getName() → String", "desc": "Employee name", "returns": "String" },
