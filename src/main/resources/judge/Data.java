@@ -81,6 +81,26 @@ final class Data {
             new Employee(2, "Robert", "Sales", 66000, 46));
     }
 
+    /** The middle employee has a null department (groupingBy rejects a null key, toMap(merge) accepts it). */
+    static List<Employee> empsNullDept() {
+        return L(
+            new Employee(1, "Ann", "Eng", 100, 30),
+            new Employee(2, "Ben", null, 50, 40),
+            new Employee(3, "Cat", "Eng", 200, 25));
+    }
+
+    /** The second employee has a null name (toMap rejects a null value). */
+    static List<Employee> empsNullName() {
+        return L(new Employee(1, "Ann", "A", 10, 20), new Employee(2, null, "A", 20, 21));
+    }
+
+    /** Ages sit exactly on decade boundaries: 9, 10, 19, 20, 99, 100. */
+    static List<Employee> empsAgeBoundary() {
+        return L(
+            new Employee(1, "A", "X", 1, 9), new Employee(2, "B", "X", 1, 10), new Employee(3, "C", "X", 1, 19),
+            new Employee(4, "D", "X", 1, 20), new Employee(5, "E", "X", 1, 99), new Employee(6, "F", "X", 1, 100));
+    }
+
     static List<Employee> empsAllSameId() {
         return L(new Employee(9, "P", "A", 1, 20), new Employee(9, "Q", "B", 2, 21), new Employee(9, "R", "C", 3, 22));
     }

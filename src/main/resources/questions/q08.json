@@ -10,7 +10,8 @@
     "Data.emps1()",
     "Data.emps2()",
     "Data.emps3()",
-    "Data.noEmps()"
+    "Data.noEmps()",
+    "Data.oneEmp()"
   ],
   "visible": 2,
   "ordered": false,

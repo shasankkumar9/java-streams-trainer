@@ -11,7 +11,9 @@
     "\"java streams\"",
     "\"\"",
     "\"aaa  bbb\"",
-    "\"Hi There\""
+    "\"Hi There\"",
+    "\" a  b \"",
+    "\"aA\""
   ],
   "visible": 2,
   "ordered": false,

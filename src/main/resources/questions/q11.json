@@ -13,7 +13,10 @@
     "\"\"",
     "\"programming\"",
     "\"aabbcc\"",
-    "\"xyzzy\""
+    "\"xyzzy\"",
+    "\"a\"",
+    "\"aA\"",
+    "\"  \""
   ],
   "visible": 2,
   "ordered": false,

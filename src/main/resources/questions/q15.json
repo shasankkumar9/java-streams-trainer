@@ -1,7 +1,7 @@
 {
   "id": 15,
   "title": "Department → total salary using toMap",
-  "statement": "Build a map from department to total salary, but with `Collectors.toMap` (not `groupingBy`).\n  Departments repeat, so you need a **merge function**.",
+  "statement": "Build a map from department to total salary, but with `Collectors.toMap` (not `groupingBy`).\n  Departments repeat, so you need a **merge function**.\n  A `null` department is a legal key here (`toMap` accepts null keys, unlike `groupingBy`).",
   "returnType": "Map<String, Double>",
   "name": "totalSalaryByDeptToMap",
   "params": "List<Employee> employees",
@@ -10,7 +10,9 @@
     "Data.emps1()",
     "Data.emps2()",
     "Data.noEmps()",
-    "Data.emps3()"
+    "Data.emps3()",
+    "Data.empsNullDept()",
+    "Data.oneEmp()"
   ],
   "visible": 2,
   "ordered": false,

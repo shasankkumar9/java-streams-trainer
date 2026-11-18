@@ -65,6 +65,7 @@ function findMember(n, name, wantStatic) {
     const donor = same.find(m => m[key]);
     if (donor) merged[key] = donor[key];
   }
+  merged.variants = same;   // overloads, for the parameter tooltip
   return merged;
 }
 
@@ -374,6 +375,25 @@ function suggestAt(before, level, explicit) {
   return { start: s, prefix, items };
 }
 
+/** The dictionary/user-class entry for the method called `word` at the end of `before` (text up to the word), or null. */
+function docFor(before, word, full) {
+  syncUserTypes(mask(full));
+  const text = mask(before), S = scopeOf(text);
+  const t = skipWsBack(text, text.length - 1);
+  if (text[t] === '.' && text[t - 1] !== '.') {
+    const segs = chainBefore(text, t);
+    if (!segs) return null;
+    const r = resolveChain(segs, t, S);
+    return r.staticName ? findMember(r.staticName, word, true) : r.type ? findMember(r.type.n, word, false) : null;
+  }
+  if (text[t] === ':' && text[t - 1] === ':') {
+    const m = /([\w.]+)\s*::\s*$/.exec(text);
+    const name = m && tn(m[1].split('.').pop());
+    return name && DICT.types[name] ? findMember(name, word, false) : null;
+  }
+  return null;
+}
+
 // ---------------------------------------------------------------------------------------------- CodeMirror glue
 function install(CM) {
   const esc = x => String(x).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
@@ -397,6 +417,50 @@ function install(CM) {
     const from = { line: cur.line, ch: cur.ch - r.prefix.length };
     r.items.forEach(it => { it.render = renderItem; it.hint = pick; it.displayText = it.label; });
     return { list: r.items, from, to: cur };
+  }
+
+  // Hover docs: signature + description of the method under the mouse (library or declared in the editor).
+  let tipEl = null, timer = null;
+  function hideTip() { clearTimeout(timer); if (tipEl) { tipEl.remove(); tipEl = null; } }
+  // What a lambda / method reference must look like for each functional-interface parameter (T = the stream's element type).
+  const FI = {
+    Predicate: 'T → boolean', BiPredicate: '(T, U) → boolean', IntPredicate: 'int → boolean', LongPredicate: 'long → boolean', DoublePredicate: 'double → boolean',
+    Function: 'T → R', BiFunction: '(T, U) → R', UnaryOperator: 'T → T', BinaryOperator: '(T, T) → T',
+    IntFunction: 'int → R', LongFunction: 'long → R', DoubleFunction: 'double → R',
+    ToIntFunction: 'T → int', ToLongFunction: 'T → long', ToDoubleFunction: 'T → double',
+    IntUnaryOperator: 'int → int', LongUnaryOperator: 'long → long', DoubleUnaryOperator: 'double → double',
+    IntBinaryOperator: '(int, int) → int', LongBinaryOperator: '(long, long) → long', DoubleBinaryOperator: '(double, double) → double',
+    IntToLongFunction: 'int → long', IntToDoubleFunction: 'int → double',
+    Consumer: 'T → void', BiConsumer: '(T, U) → void', IntConsumer: 'int → void', LongConsumer: 'long → void', DoubleConsumer: 'double → void',
+    Supplier: '() → T', IntSupplier: '() → int', DoubleSupplier: '() → double', Runnable: '() → void',
+    Comparator: '(T, T) → int  (negative, 0, positive) or Comparator.comparing(keyFn)',
+    Collector: 'a Collectors.xxx(…) call'
+  };
+  function paramHelp(sigs) {
+    const seen = new Set();
+    for (const s of sigs) for (const t of (s.split('→')[0].match(/\b[A-Z]\w*/g) || [])) if (FI[t]) seen.add(t);
+    return [...seen].map(t => '<div class="jst-desc"><b>' + t + '</b> = ' + esc(FI[t]) + '</div>').join('');
+  }
+  function hoverTip(cm, e) {
+    hideTip();
+    if (!DICT || !opts || opts.mode() === 'off') return;
+    timer = setTimeout(() => {
+      const pos = cm.coordsChar({ left: e.clientX, top: e.clientY }, 'window');
+      if (pos.outside) return;
+      const w = cm.findWordAt(pos), from = CM.cmpPos(w.anchor, w.head) < 0 ? w.anchor : w.head;
+      const word = cm.getRange(w.anchor, w.head);
+      if (!/^[A-Za-z_$][\w$]*$/.test(word)) return;
+      const m = docFor(cm.getRange({ line: 0, ch: 0 }, from), word, cm.getValue());
+      if (!m) return;
+      const sigs = [...new Map((m.variants || [m]).reverse().map(v => [v.sig.split('→')[0], v.sig])).values()].reverse();   // one line per parameter list (snippet variants only differ in return type)
+      tipEl = document.createElement('div');
+      tipEl.className = 'jst-param';
+      tipEl.innerHTML = sigs.map(x => '<div class="jst-sig">' + esc(x) + '</div>').join('') + paramHelp(sigs) + (m.desc ? '<div class="jst-desc">' + esc(m.desc) + '</div>' : '');
+      document.body.appendChild(tipEl);
+      const c = cm.charCoords(from, 'page');
+      tipEl.style.left = c.left + 'px';
+      tipEl.style.top = (c.bottom + 4) + 'px';
+    }, 300);
   }
 
   function renderItem(el, data, it) {
@@ -467,6 +531,10 @@ function install(CM) {
     init(cm, o) {
       opts = o;
       load();
+      const wrap = cm.getWrapperElement();
+      wrap.addEventListener('mousemove', e => hoverTip(cm, e));
+      wrap.addEventListener('mouseleave', hideTip);
+      cm.on('keydown', hideTip); cm.on('scroll', hideTip);
       cm.on('inputRead', (c, ch) => {
         if (opts.mode() !== 'auto' || ch.text.length !== 1 || !/[\w$.]/.test(ch.text[0]) || !opts.inBody(c.getCursor())) return;
         if (ch.text[0] === '.' || !c.state.completionActive) Completion.trigger(c, false);   // an open popup re-filters itself while typing
@@ -487,12 +555,12 @@ function install(CM) {
     /** Call from the Tab key: true = a snippet tab stop was used (do not indent). */
     tab(cm) { return nextStop(cm); },
     /** Esc / setting turned off. */
-    reset(cm) { clearSnippet(); if (cm.closeHint) cm.closeHint(); },
+    reset(cm) { clearSnippet(); hideTip(); if (cm.closeHint) cm.closeHint(); },
   };
 }
 
 // ---------------------------------------------------------------------------------------------- exports
-const core = { setDictionary: d => { DICT = prepare(d); }, suggestAt, mask };
+const core = { setDictionary: d => { DICT = prepare(d); }, suggestAt, docFor, mask };
 if (typeof module !== 'undefined' && module.exports) module.exports = core;
 else if (typeof window !== 'undefined') window.Completion = Object.assign(install(window.CodeMirror), { _core: core });
 })();

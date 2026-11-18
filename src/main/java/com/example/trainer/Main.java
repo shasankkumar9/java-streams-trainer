@@ -1,9 +1,6 @@
 package com.example.trainer;
 
-import com.example.trainer.judge.ExampleService;
-import com.example.trainer.judge.JavaLevels;
-import com.example.trainer.judge.JudgeService;
-import com.example.trainer.judge.Preflight;
+import com.example.trainer.judge.*;
 import com.example.trainer.questions.QuestionRepository;
 import com.example.trainer.web.TrainerServer;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -42,7 +39,7 @@ public final class Main {
         TrainerServer server = new TrainerServer(port, mapper, questions, judge, examples, levels);
         server.start();
         System.out.println("Java Streams Trainer running at http://localhost:" + server.port() + "  (Ctrl+C to stop)");
-        System.out.println("JDK " + Runtime.version() + " - language levels: " + levels.all().stream().map(l -> l.label()).toList());
+        System.out.println("JDK " + Runtime.version() + " - language levels: " + levels.all().stream().map(JavaLevel::label).toList());
 
         // warm up javac and pre-compute the problem-pane examples so the first click is fast
         Thread warm = new Thread(() -> {

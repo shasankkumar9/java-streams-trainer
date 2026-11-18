@@ -12,7 +12,10 @@
     "\"aabb\"",
     "\"\"",
     "\"aabbc\"",
-    "\"z\""
+    "\"z\"",
+    "\"aA\"",
+    "\"a\"",
+    "\"aabbccd\""
   ],
   "visible": 2,
   "ordered": false,

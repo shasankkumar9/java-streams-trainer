@@ -10,7 +10,9 @@
     "Data.L(\"level\",\"hello\",\"noon\",\"java\")",
     "Data.L(\"Racecar\",\"stream\",\"A\")",
     "Data.L(\"\",\"ab\",\"Aa\")",
-    "Data.L()"
+    "Data.L()",
+    "Data.L(\"a\",\"aa\")",
+    "Data.L(\"ab\",\"abc\")"
   ],
   "visible": 2,
   "ordered": false,

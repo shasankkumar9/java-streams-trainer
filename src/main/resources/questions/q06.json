@@ -10,7 +10,8 @@
     "Data.L(\"apple\",\"bat\",\"cat\",\"dog\",\"eagle\",\"fig\",\"grape\")",
     "Data.L(\"a\",\"bb\",\"cc\",\"ddd\")",
     "Data.L()",
-    "Data.L(\"same\",\"word\",\"list\",\"test\")"
+    "Data.L(\"same\",\"word\",\"list\",\"test\")",
+    "Data.L(\"\", \"a\", \"\")"
   ],
   "visible": 2,
   "ordered": false,

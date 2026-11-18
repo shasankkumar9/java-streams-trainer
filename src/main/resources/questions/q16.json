@@ -1,7 +1,7 @@
 {
   "id": 16,
   "title": "Zip two lists into a map",
-  "statement": "Given two lists of equal length (names and ages), build a `Map<String, Integer>` from name to age.",
+  "statement": "Given two lists of equal length (names and ages), build a `Map<String, Integer>` from name to age.\n  A duplicate name must throw an `IllegalStateException`, and a `null` age a `NullPointerException` (the behaviour of `toMap`).",
   "returnType": "Map<String, Integer>",
   "name": "zipToMap",
   "params": "List<String> names, List<Integer> ages",
@@ -10,7 +10,9 @@
     "Data.L(\"Ann\",\"Bob\",\"Cy\"), Data.L(30,25,41)",
     "Data.L(\"x\"), Data.L(1)",
     "Data.L(), Data.L()",
-    "Data.L(\"a\",\"b\",\"c\",\"d\"), Data.L(1,2,3,4)"
+    "Data.L(\"a\",\"b\",\"c\",\"d\"), Data.L(1,2,3,4)",
+    "Data.L(\"a\",\"a\"), Data.L(1,2)",
+    "Data.L(\"a\",\"b\"), Data.L(1,null)"
   ],
   "visible": 2,
   "ordered": false,

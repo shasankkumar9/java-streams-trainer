@@ -10,7 +10,9 @@
     "Data.L(\"pear\",\"fig\",\"apple\",\"kiwi\",\"date\",\"banana\")",
     "Data.L(\"b\",\"a\",\"c\")",
     "Data.L()",
-    "Data.L(\"bb\",\"aa\",\"c\",\"b\")"
+    "Data.L(\"bb\",\"aa\",\"c\",\"b\")",
+    "Data.L(\"aa\",\"aa\",\"b\")",
+    "Data.L(\"b\",\"B\",\"a\",\"A\")"
   ],
   "visible": 2,
   "ordered": false,

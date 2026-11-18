@@ -1,7 +1,7 @@
 {
   "id": 28,
   "title": "Youngest employee in each department",
-  "statement": "Return a map from department to its youngest employee (test data has no age ties inside a department).",
+  "statement": "Return a map from department to its youngest employee (test data has no age ties inside a department).\n  A `null` department is not allowed: throw a `NullPointerException` (this is what `groupingBy` does with a null key).",
   "returnType": "Map<String, Employee>",
   "name": "youngestByDept",
   "params": "List<Employee> employees",
@@ -9,7 +9,9 @@
   "cases": [
     "Data.emps1()",
     "Data.emps2()",
-    "Data.noEmps()"
+    "Data.noEmps()",
+    "Data.empsNullDept()",
+    "Data.oneEmp()"
   ],
   "visible": 2,
   "ordered": false,

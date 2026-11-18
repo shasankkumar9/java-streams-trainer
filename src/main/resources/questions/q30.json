@@ -10,7 +10,8 @@
     "Data.L(\"stream\",\"collector\",\"map\",\"filter\")",
     "Data.L(\"a\")",
     "Data.L()",
-    "Data.L(\"hi\",\"hello\",\"hey\")"
+    "Data.L(\"hi\",\"hello\",\"hey\")",
+    "Data.L(\"\")"
   ],
   "visible": 2,
   "ordered": false,

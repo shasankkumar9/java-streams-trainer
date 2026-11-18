@@ -12,7 +12,8 @@
     "Data.L()",
     "Data.L(2,3,0,9)",
     "Data.L(-2,3,-4)",
-    "Data.L(100000,100000,10)"
+    "Data.L(100000,100000,10)",
+    "Data.L(Integer.MAX_VALUE, Integer.MAX_VALUE)"
   ],
   "visible": 2,
   "ordered": false,

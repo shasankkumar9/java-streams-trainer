@@ -1,7 +1,7 @@
 {
   "id": 3,
   "title": "Average salary per department",
-  "statement": "Return a map from department name to the average salary of its employees.",
+  "statement": "Return a map from department name to the average salary of its employees.\n  A `null` department is not allowed: throw a `NullPointerException` (this is what `groupingBy` does with a null key).",
   "returnType": "Map<String, Double>",
   "name": "avgSalaryByDept",
   "params": "List<Employee> employees",
@@ -10,7 +10,9 @@
     "Data.emps1()",
     "Data.emps2()",
     "Data.noEmps()",
-    "Data.emps3()"
+    "Data.emps3()",
+    "Data.empsNullDept()",
+    "Data.oneEmp()"
   ],
   "visible": 2,
   "ordered": false,

@@ -1,7 +1,7 @@
 {
   "id": 2,
   "title": "Count employees per department",
-  "statement": "Return a map from department name to the number of employees in it.",
+  "statement": "Return a map from department name to the number of employees in it.\n  A `null` department is not allowed: throw a `NullPointerException` (this is what `groupingBy` does with a null key).",
   "returnType": "Map<String, Long>",
   "name": "countByDept",
   "params": "List<Employee> employees",
@@ -10,7 +10,9 @@
     "Data.emps1()",
     "Data.emps2()",
     "Data.noEmps()",
-    "Data.emps3()"
+    "Data.emps3()",
+    "Data.empsNullDept()",
+    "Data.oneEmp()"
   ],
   "visible": 2,
   "ordered": false,

@@ -1,7 +1,7 @@
 {
   "id": 14,
   "title": "Map of employee id → name",
-  "statement": "Build a map from employee id to employee name.",
+  "statement": "Build a map from employee id to employee name.\n  A `null` name is not allowed: throw a `NullPointerException` (this is what `toMap` does with a null value).",
   "returnType": "Map<Integer, String>",
   "name": "idToName",
   "params": "List<Employee> employees",
@@ -9,7 +9,9 @@
   "cases": [
     "Data.emps1()",
     "Data.emps2()",
-    "Data.noEmps()"
+    "Data.noEmps()",
+    "Data.empsNullName()",
+    "Data.oneEmp()"
   ],
   "visible": 2,
   "ordered": false,

@@ -9,7 +9,8 @@
   "cases": [
     "Data.L(\"hello\",\"world\")",
     "Data.L(\"a\",\"bb\",\"ccc\")",
-    "Data.L()"
+    "Data.L()",
+    "Data.L(\"\",\"\")"
   ],
   "visible": 2,
   "ordered": false,
