@@ -302,6 +302,8 @@ function memberItem(m, extra) {
   return Object.assign({ text: m.name, label: m.label || m.name, member: m, sig: m.sig, desc: m.desc, snippet: m.snippet || null }, extra);
 }
 
+const matches = (it, p) => it.text.toLowerCase().startsWith(p) || !!it.short && it.short.toLowerCase().startsWith(p);
+
 function dedupeByName(list) {
   const seen = new Set();
   return list.filter(it => (seen.has(it.text + '|' + it.label) ? false : seen.add(it.text + '|' + it.label)));
@@ -329,6 +331,77 @@ function plainItems(S, level, models) {
   for (const n of models) items.push({ text: n, label: n, sig: 'class', desc: 'given model class', plain: true });
   for (const k of KEYWORDS) items.push({ text: k, label: k, sig: 'keyword', desc: '', plain: true });
   return items;
+}
+
+// ---------------------------------------------------------------------------------------------- argument positions
+/** What a parameter (as written in a "sig") accepts, or null when nothing useful can be said (strings, values, ...). */
+function kindOf(p) {
+  if (/Collector|downstream|^c[12]$/.test(p)) return 'collector';
+  if (/Supplier|mapFactory/.test(p)) return 'supplier';
+  if (/Comparator/.test(p)) return 'comparator';
+  if (/Predicate|predicate/.test(p)) return 'predicate';
+  if (/BinaryOperator|BiFunction|BiConsumer|mergeFn|merger|accumulator|combiner|^op$/.test(p)) return 'binary';
+  if (/Function|UnaryOperator|Consumer|keyFn|valueFn|^[kv]$|classifier|mapper|keyExtractor|finisher/.test(p)) return 'function';
+  return null;
+}
+
+function paramsOf(sig, name) {
+  const k = sig.indexOf(name + '(');
+  if (k < 0) return [];
+  const out = [''];
+  let depth = 0;
+  for (const c of sig.slice(k + name.length + 1)) {
+    if (c === ')' && !depth) break;
+    if (c === '<' || c === '(') depth++; else if (c === '>' || c === ')') depth--;
+    if (c === ',' && !depth) out.push(''); else out[out.length - 1] += c;
+  }
+  return out.map(x => x.trim());
+}
+
+/**
+ * Suggestions for the start of a method argument, based on what that parameter accepts. They name the kind of thing to write
+ * ("Employee::", "e -> ", "Collectors.counting") and never a finished answer. null = not such a position.
+ */
+function argItems(text, t, S, level, models) {
+  const frames = openCalls(text, t + 1);
+  if (!frames.length) return null;
+  let idx = 0, depth = 0;
+  for (let i = frames[0] + 1; i <= t; i++) {
+    if ('([{'.includes(text[i])) depth++;
+    else if (')]}'.includes(text[i])) depth--;
+    else if (text[i] === ',' && !depth) idx++;
+  }
+  const f = frameInfo(frames[0], S);
+  if (!f || !f.member) return null;
+  const params = (f.member.variants || [f.member]).filter(m => m.since <= level).map(m => paramsOf(m.sig, f.name)[idx]).filter(Boolean);
+  const spec = f.member.lambda && f.member.lambda[0];
+  const elem = spec === '$elem' ? elemFromOuter(frames.slice(1), S) : spec ? parseType(spec, f.recv) : elemFromOuter(frames, S);
+  const type = (elem && elem.n) || models[0] || null;
+  const v = type ? type.split('.').pop()[0].toLowerCase() : 'x';
+  const plain = (text, desc) => ({ text, label: text, sig: '', desc, plain: true });
+  const statics = (cls, names) => ownMembers(cls, true).filter(m => m.since <= level && (!names || names.includes(m.name)))
+    .map(m => ({ text: cls + '.' + m.name, label: cls + '.' + m.name, short: m.name, member: m, sig: m.sig, desc: m.desc, snippet: null }));
+  const lambda = plain(v + ' -> ', 'write a lambda');
+  const ref = type ? [plain(type + '::', 'method reference: pick the method yourself')] : [];
+  const items = [];
+  for (const p of params) {
+    const kind = kindOf(p);
+    if (kind === 'function') {
+      items.push(lambda, ...ref);
+      if (!/^To|finisher/.test(p)) items.push(...statics('Function', ['identity']));
+    } else if (kind === 'predicate') items.push(lambda, ...ref);
+    else if (kind === 'binary') items.push(plain('(a, b) -> ', 'write a two-argument lambda'), plain('Integer::', 'method reference'), plain('Double::', 'method reference'), plain('BinaryOperator.', 'minBy / maxBy'));
+    else if (kind === 'comparator') {
+      items.push(...statics('Comparator', ['comparing', 'comparingInt', 'comparingLong', 'comparingDouble', 'naturalOrder', 'reverseOrder']));
+      if (type === 'Map.Entry' || type === 'Entry') items.push(...statics('Map.Entry'));
+      items.push(plain('(a, b) -> ', 'write a comparator lambda'));
+    } else if (kind === 'collector') items.push(...statics('Collectors'));
+    else if (kind === 'supplier') {
+      const maps = ['HashMap', 'LinkedHashMap', 'TreeMap'], colls = ['ArrayList', 'LinkedList', 'HashSet', 'LinkedHashSet', 'TreeSet'];
+      for (const c of /map/i.test(p) ? maps : f.name === 'toCollection' ? colls : colls.concat(maps)) items.push(plain(c + '::new', 'constructor reference (Supplier)'));
+    }
+  }
+  return items.length ? dedupeByName(items) : null;
 }
 
 /**
@@ -367,11 +440,15 @@ function suggestAt(before, level, explicit) {
     items = known ? ownMembers(name, false).map(x => memberItem(x, { refOnly: true }))
                   : (m && typeOfName(m[1], text.length, S) ? membersOf(typeOfName(m[1], text.length, S).n, false).map(x => memberItem(x, { refOnly: true })) : []);
   } else if (prefix || explicit) {
-    items = plainItems(S, level, models);
+    items = (text[t] === '(' || text[t] === ',') && argItems(text, t, S, level, models);
+    const pre = prefix.toLowerCase();
+    if (items && prefix) items = items.concat(plainItems(S, level, models).filter(it => /parameter$/.test(it.desc)));   // your own variables, once typed
+    // nothing fitting matches what was typed (e.g. a class name): fall back to all identifiers
+    if (!items || !items.some(it => matches(it, pre))) items = plainItems(S, level, models);
   } else items = [];
 
   const p = prefix.toLowerCase();
-  items = items.filter(it => (it.member ? it.member.since : 8) <= level && it.text.toLowerCase().startsWith(p) && !(it.plain && it.text === prefix));
+  items = items.filter(it => (it.member ? it.member.since : 8) <= level && matches(it, p) && !(it.plain && it.text === prefix));
   return { start: s, prefix, items };
 }
 
@@ -406,7 +483,7 @@ function install(CM) {
 
   function hintFn(cm) {
     if (!DICT || opts.mode() === 'off') return null;
-    const cur = cm.getCursor();
+    const cur = cm.getCursor('from'), end = cm.getCursor('to');   // a selected snippet placeholder is replaced as a whole
     const r = suggestAt(cm.getRange({ line: 0, ch: 0 }, cur), opts.level(), cm.state.jstExplicit);
     if (!r.items.length) return null;
     if (!opts.fill()) {   // no parameter filling: drop the snippet and collapse same-named snippet variants (toMap x3) into one plain entry
@@ -416,8 +493,9 @@ function install(CM) {
     }
     const from = { line: cur.line, ch: cur.ch - r.prefix.length };
     r.items.forEach(it => { it.render = renderItem; it.hint = pick; it.displayText = it.label; });
-    return { list: r.items, from, to: cur };
+    return { list: r.items, from, to: end };
   }
+  hintFn.supportsSelection = true;
 
   // Hover docs: signature + description of the method under the mouse (library or declared in the editor).
   let tipEl = null, timer = null;
@@ -471,7 +549,11 @@ function install(CM) {
 
   function pick(cm, data, it) {
     const from = data.from, to = data.to;
-    if (it.plain || it.refOnly) { cm.replaceRange(it.text, from, to); return; }
+    if (it.plain || it.refOnly) {
+      cm.replaceRange(it.text, from, to);
+      if (it.text.endsWith('::') && opts.mode() === 'auto') setTimeout(() => Completion.trigger(cm, false), 0);
+      return;
+    }
     if (it.snippet) { insertSnippet(cm, from, to, it.snippet); return; }
     const sig = it.member.sig, k = sig.indexOf(it.text + '(');
     const hasArgs = k >= 0 && sig[k + it.text.length + 1] !== ')';

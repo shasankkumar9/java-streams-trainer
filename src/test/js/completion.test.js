@@ -83,5 +83,18 @@ t('user record accessors', H.emp, U + '        p.', { has: ['x', 'y'] });
 t('user class by prefix', H.emp, U + '        Bo', { has: ['Box'] });
 t('user class locals not leaked as members', H.emp, U + '        b.', { not: ['k'] });
 
+const G = '        return employees.stream().collect(Collectors.groupingBy(';
+t('classifier position', H.emp, G, { explicit: true, has: ['e -> ', 'Employee::', 'Function.identity'], not: ['employees', 'Stream', 'IntStream', 'return'] });
+t('downstream or map factory', H.emp, G + 'Employee::getDept, ', { explicit: true, has: ['Collectors.counting', 'LinkedHashMap::new'], not: ['Stream', 'employees', 'ArrayList::new'] });
+t('collector by short name', H.emp, G + 'Employee::getDept, avera', { has: ['Collectors.averagingDouble'] });
+t('ToDoubleFunction position', H.emp, G + 'Employee::getDept, Collectors.averagingDouble(', { explicit: true, has: ['Employee::', 'e -> '], not: ['Function.identity', 'employees'] });
+t('toCollection supplier', H.emp, '        return employees.stream().collect(Collectors.toCollection(', { explicit: true, has: ['TreeSet::new'], not: ['HashMap::new'] });
+t('comparator position', H.emp, '        return employees.stream().sorted(', { explicit: true, has: ['Comparator.comparing'], not: ['employees'] });
+t('variable typed in argument position still found', H.emp, G + 'emp', { has: ['employees'] });
+
+const dict = require(root + 'completion/completions.json');
+for (const ty of Object.values(dict.types)) for (const m of ty.members)
+  if (/\$\{\d+:[^}]*(::(?!method)|Collectors\.)/.test(m.snippet || '')) { fails++; console.log('FAIL placeholder gives the answer:', m.snippet); }
+
 console.log(fails ? `\n${fails} FAILED` : '\nALL OK');
 process.exit(fails ? 1 : 0);
