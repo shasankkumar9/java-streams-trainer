@@ -1,0 +1,14 @@
+FROM maven:3.9-eclipse-temurin-17 AS build
+WORKDIR /src
+COPY pom.xml .
+COPY src ./src
+RUN mvn -B -q -DskipTests package
+
+# A full JDK, not a JRE: submissions are compiled at run time.
+FROM eclipse-temurin:17-jdk
+RUN useradd --system app
+COPY --from=build /src/target/java-streams-trainer-1.0.0.jar /app/app.jar
+# Must match the PORT environment variable in the Vercel project settings.
+ENV PORT=8080 TRAINER_PUBLIC=1
+USER app
+CMD ["java", "-jar", "/app/app.jar"]

@@ -1,5 +1,7 @@
 # Java Streams Trainer
 
+*Created by Shasank Kumar.*
+
 A local, LeetCode/HackerRank-style practice app for the **50 Java Streams questions** (17 patterns). You type only the method body,
 press **Run** or **Submit**, and your code is compiled and judged against visible and hidden test cases.
 
@@ -59,11 +61,26 @@ A real `/api/complete` endpoint based on the javac Tree API was **not** built (i
    compares a canonical rendering of the reference and your result on fresh data (map/set order ignored unless the question is about order).
 5. Constraints (e.g. "must use `reduce`") are regex checks on your source with comments stripped.
 
+## Deploy to Vercel
+
+The app deploys as a container ([Vercel Container Runtime](https://vercel.com/docs/functions/runtimes/container), beta)
+built from `Dockerfile.vercel`.
+
+1. Import the Git repository in Vercel, or run `vercel deploy` from the project root.
+2. In **Project Settings > Environment Variables** add `PORT` = `8080`.
+3. Redeploy.
+
+**Read this first:** a deployment lets anyone with the URL run arbitrary Java in your container. The image runs as a non-root
+user and learner code gets an empty environment, but this is **not a sandbox**: code can use the network, burn your usage
+quota and interfere with other requests on the same instance. Keep secrets out of the project, set a spend limit, and
+turn on Vercel Deployment Protection unless you really want it public. Progress stays in each visitor's browser.
+
 ## Security
 
-This app **executes the code you type**. It binds to `127.0.0.1` only, rejects any `Host` header that is not `localhost:<port>` / `127.0.0.1:<port>`,
+This app **executes the code you type**. Run locally, it binds to `127.0.0.1` only, rejects any `Host` header that is not `localhost:<port>` / `127.0.0.1:<port>`,
 requires the `X-Requested-With` header on `/api/run`, caps the request body (50 000 bytes, else 413) and always deletes its temp directories.
-There is no sandbox beyond a separate JVM plus timeouts - it is meant for your own practice code. Don't expose it to a network or tunnel.
+There is no sandbox beyond a separate JVM plus timeouts - it is meant for your own practice code. `TRAINER_PUBLIC=1` (set only by
+`Dockerfile.vercel`) turns off the localhost binding and `Host` check; see *Deploy to Vercel* above.
 
 ## Layout
 

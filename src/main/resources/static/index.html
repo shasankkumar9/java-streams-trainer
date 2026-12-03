@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Java Streams Trainer</title>
+<meta name="author" content="Shasank Kumar">
+<title>Java Streams Trainer · by Shasank Kumar</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="vendor/codemirror.css">
 <link rel="stylesheet" href="vendor/material-darker.css">
@@ -14,7 +15,7 @@
 <body>
 <header id="topbar">
   <button id="menuBtn" class="icon-btn" title="Questions" aria-label="Questions">☰</button>
-  <div class="brand"><span class="logo">{ }</span> Java Streams Trainer</div>
+  <div class="brand"><span class="logo">{ }</span> Java Streams Trainer <span class="by">by Shasank Kumar</span></div>
   <div class="progress">
     <div class="bar"><div id="barFill"></div></div>
     <span id="progText">0 / 50 solved</span>
@@ -105,13 +106,14 @@
     <ul class="helpl">
       <li><b>Everything is implemented for you</b> — you only type the body of the method (the white area). The grey lines are locked.</li>
       <li><b>Run</b> executes the 2 sample tests. <b>Submit</b> runs <i>all</i> tests, including hidden edge cases (empty input, ties, duplicates…), like LeetCode / HackerRank.</li>
-      <li>Your code is compiled and run in a separate JVM on <i>your</i> machine with a 2 s per-test limit. <code>System.out</code> output is shown under the failing test.</li>
+      <li>Your code is compiled and run in a separate JVM by the trainer server with a 2 s per-test limit. <code>System.out</code> output is shown under the failing test.</li>
       <li>Some questions add a <b>constraint</b> (e.g. “must use <code>reduce</code>”, “no boxing”). Breaking one gives <i>Constraint Not Met</i> even if the output is right.</li>
       <li><b>Playbook:</b> pick the <b>Pattern</b> in the toolbar <i>before</i> coding, aim for 5–8 minutes, ~5 questions a day, and redo the ★ anchor questions cold after a week.</li>
       <li>Questions 39–41 are <i>recognition</i> drills — a loop is the right answer there.</li>
       <li><b>Java: 8 / 17</b> picks the language level your code is compiled at (<code>javac --release</code>), so <code>var</code>, <code>Stream.toList()</code>, <code>List.of</code> … only work on 17. Switching keeps your code; run again yourself. Solved status is tracked per level.</li>
       <li><b>Code suggestions</b> (Settings, off by default): <code>Ctrl+Space</code> opens suggestions (or they appear as you type, depending on the setting); <code>Tab</code> jumps between the blanks of an inserted snippet.</li>
     </ul>
+    <p class="by">Created by Shasank Kumar</p>
     <div class="dlg-foot"><div class="spacer"></div><button class="btn primary" value="close">Got it</button></div>
   </form>
 </dialog>

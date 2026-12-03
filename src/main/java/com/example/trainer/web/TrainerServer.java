@@ -22,17 +22,22 @@ import java.util.concurrent.Executors;
  * The local web server (JDK HttpServer). SECURITY: this executes code you type, so it
  * binds to 127.0.0.1 only, rejects any Host header that is not localhost / 127.0.0.1 (DNS-rebinding guard),
  * requires the X-Requested-With header on /api/run (so other web pages cannot POST to it) and caps the request body.
+ * Public mode (env TRAINER_PUBLIC=1, set by Dockerfile.vercel) binds to all interfaces and accepts any Host: anyone who
+ * can reach the server can then run code in its container.
  */
 public final class TrainerServer {
     private final HttpServer server;
     private final ExecutorService executor = Executors.newFixedThreadPool(4);
     private final Api api;
     private final int port;
+    private final boolean publicMode;
 
-    /** @param port TCP port on 127.0.0.1; 0 picks a free one (used by tests) */
+    /** @param port TCP port; 0 picks a free one (used by tests) */
     public TrainerServer(int port, ObjectMapper mapper, QuestionRepository questions, JudgeService judge,
-                         ExampleService examples, JavaLevels levels) throws IOException {
-        this.server = HttpServer.create(new InetSocketAddress(InetAddress.getByAddress(new byte[]{127, 0, 0, 1}), port), 0);
+                         ExampleService examples, JavaLevels levels, boolean publicMode) throws IOException {
+        this.publicMode = publicMode;
+        byte[] address = publicMode ? new byte[]{0, 0, 0, 0} : new byte[]{127, 0, 0, 1};
+        this.server = HttpServer.create(new InetSocketAddress(InetAddress.getByAddress(address), port), 0);
         this.port = server.getAddress().getPort();
         this.api = new Api(mapper, questions, judge, examples, levels);
         server.createContext("/", this::handle);
@@ -51,7 +56,7 @@ public final class TrainerServer {
     private void handle(HttpExchange ex) throws IOException {
         try {
             String host = ex.getRequestHeaders().getFirst("Host");
-            if (host == null || !(host.equals("localhost:" + port) || host.equals("127.0.0.1:" + port))) {
+            if (!publicMode && (host == null || !(host.equals("localhost:" + port) || host.equals("127.0.0.1:" + port)))) {
                 send(ex, 403, "text/plain", "Forbidden host");
                 return;
             }

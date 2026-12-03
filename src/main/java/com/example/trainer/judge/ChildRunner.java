@@ -27,6 +27,10 @@ final class ChildRunner {
         pb.environment().remove("JAVA_TOOL_OPTIONS");
         pb.environment().remove("JDK_JAVA_OPTIONS");
         pb.environment().remove("_JAVA_OPTIONS");
+        if ("1".equals(System.getenv("TRAINER_PUBLIC"))) {   // strangers' code must not inherit the host's environment
+            pb.environment().clear();
+            pb.environment().put("LANG", "C.UTF-8");
+        }
         Process p = pb.start();
         List<String> lines = Collections.synchronizedList(new ArrayList<>());
         Thread reader = new Thread(() -> {

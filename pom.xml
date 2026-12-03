@@ -8,6 +8,12 @@
   <version>1.0.0</version>
   <packaging>jar</packaging>
   <name>Java Streams Trainer</name>
+  <developers>
+    <developer>
+      <name>Shasank Kumar</name>
+      <roles><role>creator</role></roles>
+    </developer>
+  </developers>
 
   <properties>
     <maven.compiler.release>17</maven.compiler.release>

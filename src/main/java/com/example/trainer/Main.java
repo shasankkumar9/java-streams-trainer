@@ -6,7 +6,7 @@ import com.example.trainer.web.TrainerServer;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
- * Java Streams Trainer - local judge.
+ * Java Streams Trainer, created by Shasank Kumar.
  * Run from the IDE (this class), with {@code ./mvnw compile exec:java}, or {@code java -jar target/java-streams-trainer-1.0.0.jar}.
  * Port: {@code PORT} env var or {@code --port N} (default 8080).
  */
@@ -36,7 +36,8 @@ public final class Main {
         QuestionRepository questions = new QuestionRepository(mapper);
         JudgeService judge = new JudgeService(mapper);
         ExampleService examples = new ExampleService(judge, levels.lowest());
-        TrainerServer server = new TrainerServer(port, mapper, questions, judge, examples, levels);
+        boolean publicMode = "1".equals(System.getenv("TRAINER_PUBLIC"));
+        TrainerServer server = new TrainerServer(port, mapper, questions, judge, examples, levels, publicMode);
         server.start();
         System.out.println("Java Streams Trainer running at http://localhost:" + server.port() + "  (Ctrl+C to stop)");
         System.out.println("JDK " + Runtime.version() + " - language levels: " + levels.all().stream().map(JavaLevel::label).toList());
@@ -48,7 +49,7 @@ public final class Main {
             } catch (Throwable ignored) {
                 // warm-up only
             }
-            examples.precompute(questions.all());
+            if (!publicMode) examples.precompute(questions.all());   // serverless instances compute examples on demand
         }, "warmup");
         warm.setDaemon(true);
         warm.start();

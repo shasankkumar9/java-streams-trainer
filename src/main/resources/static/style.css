@@ -23,6 +23,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* top bar */
 #topbar { display: flex; align-items: center; gap: 14px; padding: 8px 14px; background: var(--panel); border-bottom: 1px solid var(--border); flex: none; }
 .brand { font-weight: 650; letter-spacing: .2px; white-space: nowrap; }
+.by { color: var(--muted); font-weight: 400; font-size: 12px; }
 .logo { display: inline-block; font-family: var(--mono); color: var(--accent); margin-right: 4px; }
 .progress { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; }
 .bar { width: 150px; height: 7px; border-radius: 99px; background: var(--panel2); border: 1px solid var(--border); overflow: hidden; }
@@ -194,6 +195,7 @@ dialog select { background: var(--bg); color: var(--text); border: 1px solid var
   #levelBadge, #todayChip { display: none; }
   .guess select { max-width: 150px; }
   header .brand { font-size: 13px; }
+  header .by { display: none; }   /* no room on phones; the Help dialog still credits the author */
   #progText { white-space: nowrap; font-size: 12px; }
   header .btn { padding: 4px 9px; }
   header .lbl { display: none; }

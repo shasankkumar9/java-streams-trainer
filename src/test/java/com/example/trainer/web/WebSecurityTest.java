@@ -27,7 +27,7 @@ class WebSecurityTest {
         ObjectMapper mapper = new ObjectMapper();
         JavaLevels levels = new JavaLevels(mapper, Runtime.version().feature());
         JudgeService judge = new JudgeService(mapper);
-        server = new TrainerServer(0, mapper, new QuestionRepository(mapper), judge, new ExampleService(judge, levels.lowest()), levels);
+        server = new TrainerServer(0, mapper, new QuestionRepository(mapper), judge, new ExampleService(judge, levels.lowest()), levels, false);
         server.start();
         port = server.port();
     }
@@ -64,6 +64,23 @@ class WebSecurityTest {
     void rejectsForeignHostHeader() throws Exception {
         assertTrue(status(http("GET", "/", "evil.example.com", "", new byte[0])).contains("403"));
         assertTrue(status(http("GET", "/api/config", "evil.example.com:" + port, "", new byte[0])).contains("403"));
+    }
+
+    @Test
+    void publicModeAcceptsAnyHost() throws Exception {
+        ObjectMapper mapper = new ObjectMapper();
+        JavaLevels levels = new JavaLevels(mapper, Runtime.version().feature());
+        JudgeService judge = new JudgeService(mapper);
+        TrainerServer open = new TrainerServer(0, mapper, new QuestionRepository(mapper), judge, new ExampleService(judge, levels.lowest()), levels, true);
+        open.start();
+        try (Socket s = new Socket("127.0.0.1", open.port())) {
+            s.setSoTimeout(15_000);
+            s.getOutputStream().write("GET /api/config HTTP/1.1\r\nHost: x.vercel.app\r\nConnection: close\r\n\r\n".getBytes(StandardCharsets.US_ASCII));
+            String r = new String(s.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+            assertTrue(status(r).contains("200"), r);
+        } finally {
+            open.stop();
+        }
     }
 
     @Test
