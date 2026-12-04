@@ -5,9 +5,10 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
 // ------------------------------------------------------------------ persistence
-const DEFAULTS = { theme: 'dark', fontSize: 15, tabSize: 4, wrap: false, lineNumbers: true, autoClose: true, activeLine: true, showTimer: true, hidePatterns: true, sbw: null, pw: null, sbHidden: false, suggestions: 'off', fillParams: true, javaLevel: null };
+const DEFAULTS = { theme: 'dark', fontSize: 15, tabSize: 4, wrap: true, wrapDefaulted: false, lineNumbers: true, autoClose: true, activeLine: true, showTimer: true, hidePatterns: true, sbw: null, pw: null, sbHidden: false, suggestions: 'off', fillParams: true, javaLevel: null };
 let store = (() => {
   try { const s = JSON.parse(localStorage.getItem('jst.v1')); const st = { ...DEFAULTS, ...(s && s.settings) };
+    if (!st.wrapDefaulted) { st.wrap = true; st.wrapDefaulted = true; }   // wrapping used to be off by default and was saved that way
     if (typeof st.suggestions === 'boolean') st.suggestions = st.suggestions ? 'auto' : 'off';   // old on/off checkbox
     return { settings: st, progress: (s && s.progress) || {}, last: s && s.last }; }
   catch (e) { return { settings: { ...DEFAULTS }, progress: {}, last: null }; }
@@ -72,6 +73,13 @@ async function init() {
       'Ctrl-Enter': () => runCode('submit'), 'Cmd-Enter': () => runCode('submit'),
     },
   });
+  // wrapped lines continue under their own indentation (plus one level) instead of at column 0
+  cm.on('renderLine', (c, line, el) => {
+    if (!c.getOption('lineWrapping')) return;
+    const col = Math.min(CodeMirror.countColumn(line.text, null, c.getOption('tabSize')) + 4, 24), px = col * c.defaultCharWidth();
+    el.style.textIndent = -px + 'px';
+    el.style.paddingLeft = (4 + px) + 'px';   // 4 = CodeMirror's own line padding
+  });
   cm.on('change', () => { clearErrLines(); setSaveState(false); clearTimeout(saveT); saveT = setTimeout(saveDraft, 350); });
   window.addEventListener('beforeunload', () => saveDraft());
   document.addEventListener('visibilitychange', () => { if (document.hidden) saveDraft(); });
@@ -93,14 +101,28 @@ async function init() {
   const startId = store.last && QS.find(q => q.id === store.last) ? store.last : (QS.find(q => !prog(q.id).solved) || QS[0]).id;
   openQuestion(startId);
   renderSidebar(); renderProgress();
+  try { if (sessionStorage.getItem('jst.reset')) { sessionStorage.removeItem('jst.reset'); toast('All progress was reset'); } } catch (e) { /* private mode etc. */ }
 }
+
+// ------------------------------------------------------------------ popups (SweetAlert2, vendored)
+// heightAuto: false, or SweetAlert2 resizes <body> and breaks the full-height layout
+const ask = (title, text, confirmText, danger) => Swal.fire({
+  title, text, icon: danger ? 'warning' : 'question', heightAuto: false,
+  showCancelButton: true, confirmButtonText: confirmText, focusCancel: !!danger, reverseButtons: true,
+  buttonsStyling: false, customClass: { confirmButton: 'btn ' + (danger ? 'danger' : 'primary'), cancelButton: 'btn ghost' },
+}).then(r => r.isConfirmed);
+const toast = title => Swal.fire({ toast: true, position: 'bottom-end', icon: 'success', title, showConfirmButton: false, timer: 2200, timerProgressBar: true });
 
 // ------------------------------------------------------------------ UI bindings
 function bindUI() {
   $('#runBtn').onclick = () => runCode('run');
   $('#submitBtn').onclick = () => runCode('submit');
-  $('#fmtBtn').onclick = formatBody;
-  $('#resetBtn').onclick = () => { if (confirm('Restore the starter code for this question? Your current code will be lost.')) { delete prog(cur.id).draft; save(); loadEditor(cur); } };
+  $('#fmtBtn').onclick = () => { formatBody(); toast('Code formatted'); };
+  $('#resetBtn').onclick = async () => {
+    const q = cur;
+    if (!await ask('Restore the starter code?', 'Your current code for this question will be lost.', 'Restore', true)) return;
+    delete prog(q.id).draft; save(); loadEditor(q); toast('Starter code restored');
+  };
   $('#prevBtn').onclick = () => step(-1);
   $('#nextBtn').onclick = () => step(1);
   $('#menuBtn').onclick = toggleSidebar;
@@ -109,6 +131,13 @@ function bindUI() {
   $('#filters').onclick = e => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.f; document.querySelectorAll('#filters button').forEach(x => x.classList.toggle('on', x === b)); renderSidebar(); };
   $('#ptabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; ptab = b.dataset.t; renderProblem(); };
   $('#helpBtn').onclick = () => $('#help').showModal();
+  // settings tooltips: the popover attribute handles click / Esc / outside click, this only places it by its button
+  document.querySelectorAll('.tip').forEach(t => t.addEventListener('toggle', e => {
+    if (e.newState !== 'open') return;
+    const r = document.querySelector(`[popovertarget="${t.id}"]`).getBoundingClientRect(), below = r.bottom + 6;
+    t.style.left = Math.max(8, Math.min(r.left, innerWidth - t.offsetWidth - 8)) + 'px';
+    t.style.top = (below + t.offsetHeight > innerHeight - 8 ? Math.max(8, r.top - t.offsetHeight - 6) : below) + 'px';
+  }));
   $('#settingsBtn').onclick = () => { syncSettingsForm(); $('#settings').showModal(); };
   for (const k of Object.keys(DEFAULTS)) {
     const el = $('#s_' + k); if (!el) continue;
@@ -118,7 +147,13 @@ function bindUI() {
       if (k === 'fontSize') $('#s_fontSizeVal').textContent = v + ' px';
     };
   }
-  $('#resetProgress').onclick = () => { if (confirm('Delete ALL saved progress, drafts and timers?')) { store.progress = {}; store.last = null; save(); location.reload(); } };
+  $('#resetProgress').onclick = async () => {
+    $('#settings').close();   // a modal <dialog> sits above everything else, including the popup
+    if (!await ask('Reset all progress?', 'This deletes all saved progress, drafts and timers.', 'Delete everything', true)) { $('#settings').showModal(); return; }
+    store.progress = {}; store.last = null; save();
+    try { sessionStorage.setItem('jst.reset', '1'); } catch (e) { /* private mode etc. */ }
+    location.reload();
+  };
   $('#timer').onclick = () => { if (timerHandle) stopTimer(); else startTimer(); };
   // splitter
   const sp = $('#split'); let drag = false;
@@ -296,7 +331,10 @@ function renderProblem() {
   } else {
     if (!p.revealed && !p.solved) {
       const d = h('div', 'locked', '🔒 The answer key is hidden.<br>The playbook says: attempt it first, say the pattern + collector out loud, <i>then</i> check.<br>');
-      const b = h('button', 'btn', 'Reveal answer key'); b.onclick = () => { if (confirm('Reveal the pattern and reference solution?\n\nTip: try for the full 5–8 minutes first.')) { p.revealed = true; save(); renderProblem(); renderSidebar(); } };
+      const b = h('button', 'btn', 'Reveal answer key'); b.onclick = async () => {
+        if (!await ask('Reveal the answer key?', 'This shows the pattern and reference solution. Tip: try for the full 5–8 minutes first.', 'Reveal')) return;
+        p.revealed = true; save(); renderProblem(); renderSidebar();
+      };
       d.append(b); box.append(d);
     } else {
       box.append(h('h3', null, 'Pattern'));

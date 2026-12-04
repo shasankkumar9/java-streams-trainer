@@ -89,6 +89,8 @@ t('downstream or map factory', H.emp, G + 'Employee::getDept, ', { explicit: tru
 t('collector by short name', H.emp, G + 'Employee::getDept, avera', { has: ['Collectors.averagingDouble'] });
 t('ToDoubleFunction position', H.emp, G + 'Employee::getDept, Collectors.averagingDouble(', { explicit: true, has: ['Employee::', 'e -> '], not: ['Function.identity', 'employees'] });
 t('toCollection supplier', H.emp, '        return employees.stream().collect(Collectors.toCollection(', { explicit: true, has: ['TreeSet::new'], not: ['HashMap::new'] });
+t('argument position offers kinds without Ctrl+Space', H.emp, G, { has: ['Employee::'] });
+t('nothing unasked in a plain call', H.emp, '        employees.get(', { exact: [] });
 t('comparator position', H.emp, '        return employees.stream().sorted(', { explicit: true, has: ['Comparator.comparing'], not: ['employees'] });
 t('variable typed in argument position still found', H.emp, G + 'emp', { has: ['employees'] });
 

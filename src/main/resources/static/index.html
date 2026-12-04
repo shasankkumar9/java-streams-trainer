@@ -88,10 +88,13 @@
       <label class="chk"><input id="s_autoClose" type="checkbox"> Auto-close brackets &amp; quotes</label>
       <label class="chk"><input id="s_activeLine" type="checkbox"> Highlight current line</label>
       <label class="chk"><input id="s_showTimer" type="checkbox"> Show question timer</label>
-      <label class="chk"><input id="s_hidePatterns" type="checkbox"> Hide pattern names until solved <i class="info" tabindex="0" title="Drill mode: the pattern name and answer key stay hidden until you solve the question, so you have to recognise the pattern yourself.">ⓘ</i></label>
-      <label>Code suggestions <i class="info" tabindex="0" title="Off by default, like a real interview. Otherwise a dictionary-based popup (Stream, Collectors, Comparator, Optional, String and the getters of Employee/Student/Order), filtered by Java level. It is a heuristic, not type-aware, so it can guess wrong.">ⓘ</i> <select id="s_suggestions"><option value="off">Off</option><option value="manual">Ctrl+Space</option><option value="auto">As I type</option></select></label>
-      <label class="chk"><input id="s_fillParams" type="checkbox"> Fill in parameter placeholders <i class="info" tabindex="0" title="On: picking toMap inserts toMap(keyFn, valueFn) with the blanks selected (Tab jumps between them). Off: inserts just toMap().">ⓘ</i></label>
+      <label class="chk"><input id="s_hidePatterns" type="checkbox"> Hide pattern names until solved <button type="button" class="info" popovertarget="tip1" aria-label="More info">ⓘ</button></label>
+      <label for="s_suggestions"><span>Code suggestions <button type="button" class="info" popovertarget="tip2" aria-label="More info">ⓘ</button></span> <select id="s_suggestions"><option value="off">Off</option><option value="manual">Ctrl+Space</option><option value="auto">As I type</option></select></label>
+      <label class="chk"><input id="s_fillParams" type="checkbox"> Fill in parameter placeholders <button type="button" class="info" popovertarget="tip3" aria-label="More info">ⓘ</button></label>
     </div>
+    <div id="tip1" class="tip" popover>Drill mode: the pattern name and answer key stay hidden until you solve the question, so you have to recognise the pattern yourself.</div>
+    <div id="tip2" class="tip" popover>Off by default, like a real interview. Otherwise a dictionary-based popup (Stream, Collectors, Comparator, Optional, String and the getters of Employee/Student/Order), filtered by Java level. It is a heuristic, not type-aware, so it can guess wrong.</div>
+    <div id="tip3" class="tip" popover>On: picking toMap inserts toMap(keyFn, valueFn) with the blanks selected (Tab jumps between them). Off: inserts just toMap().</div>
     <div class="dlg-foot">
       <button id="resetProgress" type="button" class="btn danger">Reset all progress</button>
       <div class="spacer"></div>
@@ -113,6 +116,18 @@
       <li><b>Java: 8 / 17</b> picks the language level your code is compiled at (<code>javac --release</code>), so <code>var</code>, <code>Stream.toList()</code>, <code>List.of</code> … only work on 17. Switching keeps your code; run again yourself. Solved status is tracked per level.</li>
       <li><b>Code suggestions</b> (Settings, off by default): <code>Ctrl+Space</code> opens suggestions (or they appear as you type, depending on the setting); <code>Tab</code> jumps between the blanks of an inserted snippet.</li>
     </ul>
+    <h3>Keyboard shortcuts</h3>
+    <table class="keys">
+      <tr><td><kbd>Ctrl/⌘</kbd> + <kbd>'</kbd></td><td>Run sample tests</td></tr>
+      <tr><td><kbd>Ctrl/⌘</kbd> + <kbd>Enter</kbd></td><td>Submit (all tests)</td></tr>
+      <tr><td><kbd>Ctrl/⌘</kbd> + <kbd>S</kbd></td><td>Save the draft now</td></tr>
+      <tr><td><kbd>Ctrl/⌘</kbd> + <kbd>/</kbd></td><td>Comment / uncomment lines</td></tr>
+      <tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd></td><td>Indent / outdent; <kbd>Tab</kbd> also jumps to the next snippet blank</td></tr>
+      <tr><td><kbd>Ctrl</kbd> + <kbd>Space</kbd></td><td>Open suggestions (when enabled in Settings)</td></tr>
+      <tr><td><kbd>Ctrl/⌘</kbd> + <kbd>Z</kbd> / <kbd>Y</kbd></td><td>Undo / redo</td></tr>
+      <tr><td><kbd>Ctrl/⌘</kbd> + <kbd>D</kbd></td><td>Delete line</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Close suggestions, dialogs or the question drawer</td></tr>
+    </table>
     <p class="by">Created by Shasank Kumar</p>
     <div class="dlg-foot"><div class="spacer"></div><button class="btn primary" value="close">Got it</button></div>
   </form>
@@ -125,6 +140,7 @@
 <script src="vendor/active-line.js"></script>
 <script src="vendor/runmode.js"></script>
 <script src="vendor/show-hint.js"></script>
+<script src="vendor/sweetalert2.all.min.js"></script>
 <script src="completion.js"></script>
 <script src="app.js"></script>
 </body>
