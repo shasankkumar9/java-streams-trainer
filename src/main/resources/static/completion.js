@@ -439,13 +439,14 @@ function suggestAt(before, level, explicit) {
     const known = name && DICT.types[name];
     items = known ? ownMembers(name, false).map(x => memberItem(x, { refOnly: true }))
                   : (m && typeOfName(m[1], text.length, S) ? membersOf(typeOfName(m[1], text.length, S).n, false).map(x => memberItem(x, { refOnly: true })) : []);
-  } else if (prefix || explicit) {
+  } else {
+    // at the start of an argument the fitting kinds are offered even before anything is typed
     items = (text[t] === '(' || text[t] === ',') && argItems(text, t, S, level, models);
     const pre = prefix.toLowerCase();
     if (items && prefix) items = items.concat(plainItems(S, level, models).filter(it => /parameter$/.test(it.desc)));   // your own variables, once typed
     // nothing fitting matches what was typed (e.g. a class name): fall back to all identifiers
-    if (!items || !items.some(it => matches(it, pre))) items = plainItems(S, level, models);
-  } else items = [];
+    if (!items || !items.some(it => matches(it, pre))) items = prefix || explicit ? plainItems(S, level, models) : [];
+  }
 
   const p = prefix.toLowerCase();
   items = items.filter(it => (it.member ? it.member.since : 8) <= level && matches(it, p) && !(it.plain && it.text === prefix));
@@ -535,9 +536,10 @@ function install(CM) {
       tipEl.className = 'jst-param';
       tipEl.innerHTML = sigs.map(x => '<div class="jst-sig">' + esc(x) + '</div>').join('') + paramHelp(sigs) + (m.desc ? '<div class="jst-desc">' + esc(m.desc) + '</div>' : '');
       document.body.appendChild(tipEl);
-      const c = cm.charCoords(from, 'page');
-      tipEl.style.left = c.left + 'px';
-      tipEl.style.top = (c.bottom + 4) + 'px';
+      const c = cm.charCoords(from, 'window'), box = tipEl.getBoundingClientRect();
+      const below = c.bottom + 4, top = below + box.height <= innerHeight - 8 ? below : c.top - box.height - 4;   // flip above near the bottom
+      tipEl.style.left = Math.max(8, Math.min(c.left, innerWidth - box.width - 8)) + 'px';
+      tipEl.style.top = Math.max(8, top) + 'px';
     }, 300);
   }
 
@@ -560,7 +562,9 @@ function install(CM) {
     const next = cm.getRange(to, { line: to.line, ch: to.ch + 1 });
     if (next === '(') { cm.replaceRange(it.text, from, to); return; }
     cm.replaceRange(it.text + '()', from, to);
-    if (hasArgs) cm.setCursor({ line: from.line, ch: from.ch + it.text.length + 1 });
+    if (!hasArgs) return;
+    cm.setCursor({ line: from.line, ch: from.ch + it.text.length + 1 });
+    if (opts.mode() === 'auto') setTimeout(() => Completion.trigger(cm, false), 0);   // show what the new argument accepts
   }
 
   // ---- tiny snippet engine: ${1:placeholder} tab stops, ${0} = final cursor. Tab jumps to the next stop, Esc leaves.
@@ -621,6 +625,14 @@ function install(CM) {
         if (opts.mode() !== 'auto' || ch.text.length !== 1 || !/[\w$.]/.test(ch.text[0]) || !opts.inBody(c.getCursor())) return;
         if (ch.text[0] === '.' || !c.state.completionActive) Completion.trigger(c, false);   // an open popup re-filters itself while typing
       });
+      // "(" and "," do not reach inputRead (bracket auto-closing eats them), so argument suggestions are triggered here
+      cm.on('keypress', (c, e) => {
+        if (opts.mode() !== 'auto' || !/^[(, ]$/.test(e.key)) return;
+        setTimeout(() => {
+          const cur = c.getCursor();
+          if (!c.state.completionActive && /[(,]\s*$/.test(c.getLine(cur.line).slice(0, cur.ch))) Completion.trigger(c, false);
+        }, 0);
+      });
       cm.on('cursorActivity', c => {
         if (!snip) return;
         const w = snip.whole.find(), cur = c.getCursor();
@@ -631,7 +643,18 @@ function install(CM) {
       if (!opts || opts.mode() === 'off' || !opts.inBody(cm.getCursor())) return CM.Pass;
       if (!DICT) { load().then(() => Completion.trigger(cm, explicit)); return undefined; }
       cm.state.jstExplicit = !!explicit;
-      cm.showHint({ hint: hintFn, completeSingle: false, alignWithWord: true, closeCharacters: /[\s()\[\]{};:>,]/ });
+      const cur = cm.getCursor(), extraKeys = {};
+      if (!explicit && /[(,]\s*$/.test(cm.getLine(cur.line).slice(0, cur.ch))) {
+        // nobody asked for this popup: Enter stays a line break until the user has moved through the list
+        let moved = false;
+        extraKeys.Up = (c, h) => { moved = true; h.moveFocus(-1); };
+        extraKeys.Down = (c, h) => { moved = true; h.moveFocus(1); };
+        extraKeys.Enter = (c, h) => {
+          if (moved || /[\w$]$/.test(c.getLine(c.getCursor().line).slice(0, c.getCursor().ch))) return h.pick();
+          h.close(); return CM.Pass;
+        };
+      }
+      cm.showHint({ hint: hintFn, completeSingle: false, alignWithWord: true, closeCharacters: /[\s()\[\]{};:>,]/, extraKeys });
       return undefined;
     },
     /** Call from the Tab key: true = a snippet tab stop was used (do not indent). */

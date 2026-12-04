@@ -1,4 +1,5 @@
 :root {
+  color-scheme: dark;   /* native scrollbars and controls follow the theme */
   --bg: #0e1116; --panel: #151a22; --panel2: #1b212c; --border: #272f3d; --text: #e5e9f0; --muted: #8993a5;
   --accent: #6ea8fe; --accent-bg: rgba(110,168,254,.12); --ok: #3fb950; --bad: #f85149; --warn: #d9a21b;
   --ok-bg: rgba(63,185,80,.13); --bad-bg: rgba(248,81,73,.12); --warn-bg: rgba(217,162,27,.13);
@@ -7,6 +8,7 @@
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 :root[data-theme="light"] {
+  color-scheme: light;
   --bg: #f3f4f7; --panel: #ffffff; --panel2: #f1f3f6; --border: #d9dde5; --text: #1d2330; --muted: #667085;
   --accent: #2563eb; --accent-bg: rgba(37,99,235,.09); --ok: #1a7f37; --bad: #cf222e; --warn: #9a6700;
   --ok-bg: rgba(26,127,55,.10); --bad-bg: rgba(207,34,46,.09); --warn-bg: rgba(154,103,0,.11);
@@ -18,6 +20,8 @@ body { background: var(--bg); color: var(--text); font: 14px/1.5 var(--sans); di
 code, pre, .mono { font-family: var(--mono); }
 code { background: var(--panel2); border: 1px solid var(--border); padding: 0 .3em; border-radius: 4px; font-size: .92em; }
 button { font: inherit; color: inherit; cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+select, input[type="checkbox"], input[type="range"], label.chk, #timer { cursor: pointer; }
 .spacer { flex: 1; }
 
 /* top bar */
@@ -164,6 +168,15 @@ dialog select { background: var(--bg); color: var(--text); border: 1px solid var
 .dlg-foot { display: flex; align-items: center; margin-top: 16px; }
 .helpl { padding-left: 18px; margin: 0; } .helpl li { margin-bottom: 8px; }
 
+/* popups and toasts (SweetAlert2) in the app's own colours; "div." outranks the library's injected styles */
+div.swal2-popup { background: var(--panel); color: var(--text); border: 1px solid var(--border); font-family: var(--sans); }
+div.swal2-popup:not(.swal2-toast) { border-radius: 12px; font-size: 14px; }
+div.swal2-popup .swal2-title { color: var(--text); font-size: 18px; }
+div.swal2-popup .swal2-html-container { color: var(--muted); }
+div.swal2-popup .swal2-actions { gap: 8px; }
+div.swal2-popup.swal2-toast { box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+div.swal2-popup.swal2-toast .swal2-title { font-size: 13px; font-weight: 500; }
+
 /* narrow screens */
 .chip, .timer, .brand { white-space: nowrap; }
 .ico { display: none; }
@@ -194,6 +207,8 @@ dialog select { background: var(--bg); color: var(--text); border: 1px solid var
   .actions { width: 100%; margin-left: 0; }
   #levelBadge, #todayChip { display: none; }
   .guess select { max-width: 150px; }
+  #topbar { gap: 6px; padding: 8px; }
+  .progress { min-width: 0; }
   header .brand { font-size: 13px; }
   header .by { display: none; }   /* no room on phones; the Help dialog still credits the author */
   #progText { white-space: nowrap; font-size: 12px; }
@@ -209,20 +224,26 @@ dialog select { background: var(--bg); color: var(--text); border: 1px solid var
 .qi .both { font-size: 10px; color: var(--ok); border: 1px solid var(--ok); border-radius: 99px; padding: 0 5px; white-space: nowrap; }
 .err-hint { margin: -2px 0 8px; padding: 4px 10px; border-left: 3px solid var(--warn); background: var(--warn-bg); border-radius: 0 6px 6px 0; font-size: 12.5px; }
 dialog label.chk.col, dialog label.col { flex-direction: column; align-items: flex-start; gap: 3px; }
-dialog .info { font-style: normal; font-size: 13px; color: var(--muted); cursor: help; margin-left: 4px; }
-dialog .info:hover, dialog .info:focus { color: var(--text); outline: none; }
+dialog .info { background: none; border: 0; padding: 0; font-size: 13px; color: var(--muted); margin-left: 4px; }
+dialog .info:hover, dialog .info:focus-visible { color: var(--accent); }
+.tip { position: fixed; inset: auto; margin: 0; width: min(300px, calc(100vw - 16px)); padding: 9px 12px; background: var(--panel2); color: var(--text); border: 1px solid var(--accent); border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.4); font-size: 12.5px; }
+.helpl + h3 { margin: 14px 0 6px; font-size: 14px; }
+.keys { width: 100%; border-collapse: collapse; font-size: 13px; }
+.keys td { padding: 4px 0; border-top: 1px solid var(--border); vertical-align: top; }
+.keys td:first-child { white-space: nowrap; padding-right: 14px; }
+kbd { font-family: var(--mono); font-size: 12px; background: var(--panel2); border: 1px solid var(--border); border-radius: 5px; padding: 0 5px; }
 dialog .muted { color: var(--muted); font-weight: 400; line-height: 1.4; }
 
 /* suggestion popup (CodeMirror show-hint), themed with the page variables */
-.CodeMirror-hints { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.4); color: var(--text); font-family: var(--sans); font-size: 13px; max-height: 18em; z-index: 50; }
-li.CodeMirror-hint { color: var(--text); padding: 3px 10px; max-width: 520px; border-radius: 0; }
+.CodeMirror-hints { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.4); color: var(--text); font-family: var(--sans); font-size: 13px; max-height: min(18em, 45vh); min-width: min(340px, calc(100vw - 16px)); max-width: min(540px, calc(100vw - 16px)); overflow-x: hidden; z-index: 50; }
+li.CodeMirror-hint { color: var(--text); padding: 3px 10px; max-width: none; white-space: normal; border-radius: 0; }
 li.CodeMirror-hint-active { background: var(--accent-bg); color: var(--text); }
-.jst-hint .jst-top { display: flex; gap: 10px; align-items: baseline; white-space: nowrap; }
+.jst-hint .jst-top { display: flex; flex-wrap: wrap; column-gap: 10px; align-items: baseline; }
 .jst-hint .jst-name { font-family: var(--mono); font-weight: 600; color: var(--accent); }
-.jst-hint .jst-sig { font-family: var(--mono); font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+.jst-hint .jst-sig { font-family: var(--mono); font-size: 11.5px; color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
 .jst-hint .jst-desc { font-size: 11.5px; color: var(--muted); white-space: normal; }
 .jst-hint.jst-guess .jst-name { color: var(--text); }
-.jst-param { position: absolute; z-index: 1000; padding: 3px 8px; font: 12px var(--mono); color: var(--muted); background: var(--panel, #fff); border: 1px solid var(--border, #ccd); border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,.15); white-space: nowrap; max-width: 90vw; pointer-events: none; }
+.jst-param { position: fixed; z-index: 1000; padding: 3px 8px; font: 12px var(--mono); color: var(--muted); background: var(--panel, #fff); border: 1px solid var(--border, #ccd); border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,.15); width: max-content; max-width: min(560px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow: hidden; overflow-wrap: anywhere; pointer-events: none; }
 .jst-param .jst-sig { color: var(--text); }
 .jst-param .jst-desc { margin-top: 2px; font: 12px var(--sans, sans-serif); }
 .jst-stop { background: var(--accent-bg); outline: 1px dashed var(--accent); }

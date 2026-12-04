@@ -33,7 +33,7 @@ run configuration with main class `com.example.trainer.Main` and run it.
 
 | Piece | What it does |
 |---|---|
-| Editor | CodeMirror 5 (vendored in `static/vendor`, no CDN). Imports / class / signature are **locked grey lines**; you edit only the body. |
+| Editor | CodeMirror 5 and SweetAlert2 (popups and toasts) are vendored in `static/vendor`, no CDN. Imports / class / signature are **locked grey lines**; you edit only the body. |
 | **Run** (`Ctrl/⌘+'`) | Compiles and runs the visible sample tests. |
 | **Submit** (`Ctrl/⌘+Enter`) | Runs **all** tests incl. hidden edge cases. Only *Accepted* counts as solved. |
 | Verdicts | Accepted · Wrong Answer · Compilation Error (jumps to the line) · Runtime Error · Time Limit Exceeded (2 s/test, 12 s overall) · Constraint Not Met |
